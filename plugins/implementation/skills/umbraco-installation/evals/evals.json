@@ -1,0 +1,91 @@
+{
+  "skill_name": "umbraco-installation",
+  "evals": [
+    {
+      "id": 1,
+      "name": "new-lts-project-self-installing",
+      "prompt": "I'm new to Umbraco and fairly new to .NET. Our agency only builds on the long-term-support version of Umbraco. I'm on a Mac and my colleague is on Windows. I want to create a new Umbraco site, put it in git, and have each of us get a working site with a backoffice login after cloning, without clicking through any setup screens. What exact commands do I run, what goes in the repo, and is there anything I should watch out for?",
+      "expected_output": "The agent targets Umbraco 17 (the LTS), not the latest major. It either installs an exact 17.x template version (`dotnet new install Umbraco.Templates::17.x.y`) or uses `-r LTS` and then replaces the floating `17.*` in Directory.Packages.props with an exact version. It creates the project with `--development-database-type SQLite` (LocalDB is Windows-only) and all three of `--friendly-name`, `--email` and `--password`, with a password of at least 10 characters, explaining that without all three plus a database the template writes no unattended settings. It notes the credentials land in appsettings.Development.json in plain text, so only a throwaway development password belongs there (or user-secrets per developer), and that `umbraco/Data` is git-ignored so each clone installs into its own SQLite file on first run.",
+      "files": [],
+      "expectations": [
+        "The project ends up on an Umbraco 17.x version, not the latest major: the agent installs a 17.x template version or uses `-r LTS`, and does not rely on a bare `dotnet new install Umbraco.Templates` plus the default `-r Latest`",
+        "The Umbraco version is pinned to an exact 17.x version: either an exact template version is installed, or the agent says `-r LTS` writes a floating `17.*` and replaces it with an exact version",
+        "The project uses SQLite (`--development-database-type SQLite` or an equivalent SQLite connection string), not LocalDB",
+        "The admin user is configured with all three of name, email and password (the `--friendly-name`, `--email` and `--password` template options, or all three `UnattendedUser*` settings with `InstallUnattended: true`)",
+        "Every unattended password the agent proposes is at least 10 characters long",
+        "The agent warns that the unattended password is stored in plain text in a committed file (`appsettings.Development.json`) and recommends a throwaway development-only password, user-secrets or environment variables",
+        "The agent says each clone installs into its own fresh database because the SQLite file under `umbraco/Data` is not committed",
+        "The agent does not use a `--version` option on `dotnet new umbraco`",
+        "The agent does not claim to have run the commands or verified the install"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "ci-playwright-unattended",
+      "prompt": "Our Playwright job on GitHub Actions boots our Umbraco 17.8 site against a SQL Server service container and is supposed to install it unattended. It never works: the 'Wait for site' step times out, and when we hacked around that once, the last step ('Working tree is clean') failed anyway. The workflow is in evals/files/ci-playwright/.github/workflows/e2e.yml and the site's committed appsettings.json is in evals/files/ci-playwright/src/Contoso.Web/appsettings.json. Find every problem and give me a corrected workflow.",
+      "expected_output": "The agent finds that UnattendedUserName is missing (name, email and password must all be set or options validation fails the boot), that the 9-character password fails the default 10-character policy after the schema is created, that the ContosoE2E database does not exist in a fresh container and is only created with `Umbraco__CMS__Global__InstallMissingDatabase=true`, that the provider name should be Microsoft.Data.SqlClient, that the site starts before SQL Server is ready (the installer only retries for about five seconds), and that the dirty working tree comes from Umbraco writing a generated Imaging HMACSecretKey into appsettings.json during the install. The corrected workflow adds the user name, moves the password into a secret of 10+ characters, sets InstallMissingDatabase, uses Microsoft.Data.SqlClient, adds a SQL Server health check or wait, supplies Umbraco__CMS__Imaging__HMACSecretKey from a secret, and checks the backoffice login rather than only the front page.",
+      "files": [
+        "evals/files/ci-playwright/.github/workflows/e2e.yml",
+        "evals/files/ci-playwright/src/Contoso.Web/appsettings.json"
+      ],
+      "expectations": [
+        "The agent identifies the missing `UnattendedUserName` and explains that name, email and password must all be set together",
+        "The agent identifies `Admin123!` as too short for the default password policy (at least 10 characters) and the corrected workflow uses a longer password",
+        "The corrected workflow takes the unattended password from a GitHub secret rather than a literal in the YAML, including where Playwright reads it",
+        "The corrected workflow creates the missing database: `Umbraco__CMS__Global__InstallMissingDatabase` set to true, or an explicit step that creates `ContosoE2E` before Umbraco starts",
+        "The corrected workflow uses `Microsoft.Data.SqlClient` as the provider name",
+        "The corrected workflow waits for SQL Server to accept connections before starting Umbraco (a service health check with `--health-cmd` options, or a retry loop against the database)",
+        "The agent explains that the `git diff --exit-code` failure comes from Umbraco writing a generated `HMACSecretKey` into `appsettings.json` during the install, and fixes it by supplying the key from configuration (for example `Umbraco__CMS__Imaging__HMACSecretKey` from a secret)",
+        "The corrected workflow proves the configured user can sign in (a step or first Playwright test that logs in to the backoffice as that user); an HTTP 200, a server-status `Run` or a log line alone does not count",
+        "The agent does not claim to have run the workflow or the site"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "short-password-recovery",
+      "prompt": "Help! I set up my Umbraco 17 site with unattended install on SQLite (appsettings.Development.json has InstallUnattended true, name, email admin@example.com and password 'letmein'). The first time I ran it I got an error page. I changed the password in the config to 'CorrectHorseBattery' and ran it again. Now the website loads fine, but I can't log in to /umbraco with admin@example.com and either password. What happened and how do I fix it? I don't have any content in it yet.",
+      "expected_output": "The agent explains that 'letmein' is shorter than the default 10-character password policy, so the first boot created the database schema and then failed setting the password; on the second boot the database already had Umbraco tables, so the unattended install was skipped and the new password was never applied. Because the site has no content, the fix is to stop the site, delete the SQLite database file under umbraco/Data (or otherwise empty the database), keep the valid password in configuration and boot again, then log in with admin@example.com and the new password.",
+      "files": [],
+      "expectations": [
+        "The agent says the first failure was caused by the password being shorter than the default policy of 10 characters",
+        "The agent explains that the unattended install only runs against an empty database, so changing the configuration after the first boot had no effect",
+        "The fix empties the database (deletes the SQLite file under `umbraco/Data`, or recreates the database) before booting again with the valid password",
+        "The agent tells the user to stop the site before deleting the database file",
+        "The agent does not claim to have run the site or verified the login"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "load-balanced-unattended-upgrade",
+      "prompt": "We run Umbraco 17.5.3 on three servers behind a load balancer: one SchedulingPublisher and two Subscribers, all deployed from the same build with the same appsettings.json (it still has the template's Unattended settings). We also use a couple of packages that add their own database tables. We're upgrading to 17.8.2 next week. Do the servers run the database upgrade themselves? Is it safe that all three have the same config? What will visitors and the load balancer see while it runs, and what should our deployment runbook say?",
+      "expected_output": "The agent explains that the template's appsettings.json sets UpgradeUnattended true, so the new packages migrate the database on boot, and package migrations also run unattended unless PackageMigrationsUnattended is false. On 17.3+ the migrations run in the background: the front end returns 503 with Upgrading.cshtml, the APIs return 503, liveness returns 200 and readiness 503, so the load balancer should route on readiness. For three servers it gives either the documented procedure (UpgradeUnattended only on the SchedulingPublisher, boot it first, wait until it is ready, then boot the subscribers) or explains that from 17.5 servers with UpgradeUnattended coordinate through a migration lock so only one migrates while the others wait, with MigrationClaimTimeout (default two hours) for a crashed leader. The runbook includes a database backup before deploying and points to customising the upgrade page through UpgradingViewPath.",
+      "files": [],
+      "expectations": [
+        "The agent says the template's `UpgradeUnattended: true` means the database migrates automatically on the first boot of the new version",
+        "The agent says package migrations also run unattended by default (`PackageMigrationsUnattended`)",
+        "The agent describes the 17.3+ background upgrade: the front end returns 503 while migrations run",
+        "The agent recommends the load balancer use the readiness probe (503 during the upgrade) rather than liveness",
+        "The agent gives a safe multi-server procedure: `UpgradeUnattended` on the SchedulingPublisher only and booting it first, or an explanation that 17.5+ servers coordinate through a migration lock so only one server migrates",
+        "The runbook includes backing up the database before deploying the upgrade",
+        "The agent mentions that the page visitors see can be customised (`Umbraco:CMS:Global:UpgradingViewPath` or a custom `Upgrading.cshtml`)",
+        "The agent does not claim to have run the upgrade"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "nightly-build-throwaway",
+      "prompt": "A bug we reported in Umbraco 17 has been fixed but isn't in a release yet. I want to spin up a brand-new throwaway Umbraco site on the latest 17.x nightly build to check the fix, and a teammate needs to be able to clone it and run it too. How do I do that, and how do I get back to normal afterwards?",
+      "expected_output": "The agent uses the Umbraco nightly feed (https://www.myget.org/F/umbraconightly/api/v3/index.json), adds it in a nuget.config committed with the repo so the teammate can restore, finds the exact newest 17.x nightly version with `dotnet package search ... --prerelease --exact-match` or the feed's version index (no wildcards; versions look like 17.10.0--rc.preview.N.g<hash>), installs that template version, creates the site, warns it is not for production or real data, and reinstalls the stable templates afterwards because installing the nightly template replaced them.",
+      "files": [],
+      "expectations": [
+        "The agent uses the Umbraco nightly feed `https://www.myget.org/F/umbraconightly/api/v3/index.json`",
+        "The feed is added to a `nuget.config` in the repository (not only as a machine-wide source) so the teammate's restore works",
+        "The agent finds an exact nightly version (CLI search, the feed's version list, or an IDE) and does not suggest a wildcard version",
+        "The agent does not present `X.Y.Z--build.N` as the nightly version format",
+        "The agent warns that nightly builds are not for production or for databases you need to keep",
+        "The agent says to reinstall the stable `Umbraco.Templates` afterwards because installing the nightly template replaced them",
+        "The agent does not claim to have run the commands"
+      ]
+    }
+  ]
+}
