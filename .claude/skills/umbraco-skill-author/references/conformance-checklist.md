@@ -8,6 +8,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
   `.claude/skills/` for authoring tooling
 - [ ] `name` in frontmatter matches the folder name exactly
 - [ ] Not a router with only one or two children: that is one skill whose references split the topic
+- [ ] Every topic of the card that another skill already owns is a SKIP line and a link, not new content
 
 **Description (triggering)**
 - [ ] `description` has concrete **trigger phrases** (real user wordings, not just "use for X")
@@ -15,7 +16,9 @@ fix anything that fails. A skill is ready only when every applicable item passes
   docs terms
 - [ ] `description` has explicit **SKIP** conditions
 - [ ] Each topic is named once, not listed in both the what-it-does and use-when halves
-- [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted)
+- [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted), and
+  the overlapping skills name this one in their SKIP lines or router table
+- [ ] About 950 characters or fewer, so a review edit doesn't push it past 1024
 
 **SKILL.md body**
 - [ ] Thin/routing — doesn't inline detail or `if/else` branching that belongs in references/assets
@@ -37,6 +40,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] All fetch-me doc links use the `.md` version (or link a sibling skill instead of raw docs)
 - [ ] Says "fetch the docs first" wherever the code isn't verbatim in `assets/`
 - [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table
+- [ ] Every building-block link resolves at `17.latest`
+- [ ] Each trap is explained in one place; other mentions link to it
 - [ ] (implementation skills) The skill links the Umbraco docs it's built on at least once, in SKILL.md
   or a reference. A skill with no docs link is teaching from memory
 - [ ] A reference over 100 lines starts with a `## Contents` index: links to its own sections, each
@@ -62,6 +67,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
   a page request under `InMemoryAuto`) that also covers claimed source and docs checks
 - [ ] Expectations accept every valid fix, not one implementation, and check the feature is wired in
   and takes effect: a config or env fix reaches the process that reads it, not only the file
+- [ ] Fixture files ship with `evals/README.md` (planted defects, isolation, grading notes), and every
+  defect expectation fails on the unfixed fixture
 
 **Approaches**
 - [ ] **At most two approaches per skill**, an *approach* being a competing implementation of the
@@ -96,7 +103,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
   - Umbraco Developer MCP versus manual backoffice steps is one approach with two mechanisms, not an
     A/B pair, so it does not count towards the two-approach limit;
   - the PR lists which claims were checked by hand and how (unpacked package, isolated template hive,
-    throwaway boot, source at the `release-<version>` tag), as in
+    throwaway boot, source at the `release-<version>` tag, defaults the docs example omits, container
+    claims checked in the image), as in
     [authoring-steps.md](authoring-steps.md#step-7--add-it-to-the-runtime-gate-if-it-ships-code-in-assets).
 - [ ] Variants *inside* an approach carry their own tier. The two-host split does not fix
   intra-approach collisions — sitemap's split-index controller still maps the same `/sitemap.xml` as

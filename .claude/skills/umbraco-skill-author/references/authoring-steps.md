@@ -23,6 +23,10 @@ Pin down before writing anything (ask if ambiguous):
   three or more sibling skills. With only one or two children, write one skill whose `references/`
   split the topic, one file per task: a router in front of one or two skills is an extra hop and a
   second description competing for the same request.
+- **Map the card onto existing skills first.** Search `plugins/*/skills/*/references/` for each
+  topic the card lists. A topic another skill already owns becomes a SKIP line and a routing link,
+  not a new skill. Issue #66 proposed a router and four children; `umbraco-configuration` and
+  `umbraco-security` already owned two of them, which left one skill (`umbraco-hosting`).
 - **Version compatibility** — target Umbraco version and any "introduced in vX" APIs. Check what
   "latest" resolves to **today**: read the NuGet index
   (`https://api.nuget.org/v3-flatcontainer/<package-id-in-lowercase>/index.json`) or run
@@ -49,6 +53,11 @@ Lay it out as in [`skill-template.md`](../templates/skill-template.md#folder).
   "unattended install" (open issues #46 and #79).
 - Name each topic once. Listing the topics in the what-it-does half and again in the use-when half
   adds no trigger and is what pushes a description past 1024 characters.
+- Leave headroom: aim for about 950 characters. A description at 1008 to 1023 broke CI on the first
+  review edit. Keep the words "Use this whenever": `validate-skills.mjs` warns when it finds no
+  "when to use" cue, and "Use it whenever" doesn't count.
+- Point the neighbours back. Add the new skill to the SKIP line, and any router table, of each
+  existing skill whose triggers overlap, and list those edits under *Changes outside the skill*.
 
 **Body (in this order)**
 1. One-paragraph intro.
@@ -72,7 +81,11 @@ checked against …; run the check yourself before claiming it").
   builds) gets one reference per **task** instead, from the task skeleton in
   [`skill-template.md`](../templates/skill-template.md). Each `## Contents` entry says when to read
   that section ("read when the wizard still appears").
-- List the documented **building blocks** with `.md` doc links (or links to sibling skills).
+- List the documented **building blocks** with `.md` doc links (or links to sibling skills). Fetch
+  each one at `17.latest`: a page can 404 there while its unversioned URL still serves
+  (`lock-access-to-umbraco-folder`).
+- Explain each trap in one place and link to it from everywhere else. A review of `umbraco-hosting`
+  found one default (`UseHttps`) explained seven times across three files.
 - Instruct: **fetch the docs before implementing** where the code isn't verbatim in `assets/`.
 - Add a **Docs corrections (Umbraco <version>)** table (docs snippet | problem | use instead) for
   every snippet on the linked pages that a build or the gate disproved. Leave the section out when
@@ -129,6 +142,11 @@ checked against …; run the check yourself before claiming it").
   goes for config and workflow fixes: assert the setting reaches the process that needs it, not that
   the key is present. Seen: a CI step that writes an env var to `$GITHUB_ENV` and boots the app in
   the same step. `$GITHUB_ENV` applies only to later steps, so that boot never saw it.
+- Fixture files with planted defects need an `evals/README.md`: the defects per file, "don't fix
+  them here", how to isolate the runs (snapshot the skill *and* the sibling skills it links, so its
+  `../` links resolve) and grading notes. `umbraco-installation` and `umbraco-hosting` are worked
+  examples. Check every defect expectation fails on the unfixed fixture: `umbraco-hosting`'s first
+  fixture already probed `/ready`, so "probes `/ready`" passed on both sides.
 - How to run the evals so they measure anything (models, project fixture, isolation) is in
   `umbraco-skill-evaluator`.
 - See the schema in [`skill-template.md`](../templates/skill-template.md), and `umbraco-sitemap`'s
@@ -164,6 +182,16 @@ the PR:
   `--debug:custom-hive <dir>` to every `dotnet new` call.
 - **Boot a throwaway SQLite project** for any runtime claim (`node scripts/boot-check.mjs <project>`).
 - **Read the source at the release tag** (`release-<version>` in `umbraco/Umbraco-CMS`), not `main`.
+- **Check the defaults a docs example leaves out.** For each setting the example doesn't set, read
+  its default in the options class at the release tag. `UseHttps` defaults to `true`, so every
+  plain-HTTP container in the Docker docs fails the backoffice login with `ID2083`; nothing on those
+  pages says so.
+- **Check container claims in the image**, not in the docs: `docker run --rm --entrypoint sh <image>
+  -c 'command -v curl'`, then build and boot the Dockerfile the skill recommends. `aspnet:10.0` has no
+  `curl`, which breaks the docs' health check.
+- **In Claude Code's sandbox** `dotnet new --debug:custom-hive` aborts (EPERM creating a mutex under
+  `/tmp/.dotnet/shm`), Docker can't reach its socket and `node --test` can't bind a port. Run those
+  outside the sandbox, with absolute paths, because `$TMPDIR` differs inside and outside it.
 
 List which claims you checked, and how, in the PR body, not in the skill (see *Provenance* in Step 3).
 
@@ -175,6 +203,10 @@ List which claims you checked, and how, in the PR body, not in the skill (see *P
   (description length, eval file references).
 - Self-audit against the [conformance checklist](conformance-checklist.md).
 - Hand off to `umbraco-skill-evaluator` to prove value against a baseline; iterate from results.
+- If a generic trimming pass follows (`skill-tighten`), tell its reviewer which structures the house
+  requires: the bold open-the-reference line that names traps, `## Contents`, *Building blocks*,
+  *Docs corrections*, *Done* and the Validation tier. Otherwise it flags the trap line as a duplicate
+  of the *Docs corrections* row.
 
 ## Step 9 — Ship
 
