@@ -15,7 +15,6 @@ fix anything that fails. A skill is ready only when every applicable item passes
   docs terms
 - [ ] `description` has explicit **SKIP** conditions
 - [ ] Each topic is named once, not listed in both the what-it-does and use-when halves
-- [ ] `description` is at most 1024 characters (`validate-skills.mjs` fails above that)
 - [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted)
 
 **SKILL.md body**
@@ -64,12 +63,10 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Expectations accept every valid fix, not one implementation, and check the feature is wired in
   and takes effect: a config or env fix reaches the process that reads it, not only the file
 
-**Approaches (count is NOT the constraint — coverage is)**
-- [ ] **At most two approaches per skill.** This is load-bearing, not editorial: one host exists per
-  approach *kind* (below), so two approaches keep the gate at exactly two hosts however many skills
-  are added. A third approach means a third host. An *approach* is a competing implementation of
-  the same feature. Deployment scenarios that share one `examples/` project (umbraco-configuration's
-  profiles) are not approaches and are not capped, because they add no host.
+**Approaches**
+- [ ] **At most two approaches per skill**, an *approach* being a competing implementation of the
+  same feature. Complementary building blocks or deployment scenarios that share one `examples/`
+  project count as one ([why the cap exists](runtime-validation.md#two-hosts-split-by-artefact-type)).
 - [ ] Each approach declares a coverage tier, and the tier is true:
   | Tier | Requires | What you may then claim |
   |---|---|---|
@@ -81,8 +78,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
   configuration the reference hosts cannot boot (Production mode, load balancing, a cloud platform).
   A skill where nothing runs isn't gated. The one exception is a **Documented-only** skill, below.
 - [ ] **Documented** is only legal when the approach ships no code at all. "Committed but ungated" is
-  not a tier. Markdown in `assets/` is not code: a skill whose assets are all `.md` ships no code.
-- [ ] Complementary building blocks sharing one example are counted as one approach, not several.
+  not a tier.
 - [ ] **Documented-only skills.** A skill that ships no code (no `assets/`, or markdown assets only)
   is tier **Documented** throughout, with no Asserted approach and no `examples/`. That is legal only
   when all of these hold:
@@ -101,7 +97,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
     A/B pair, so it does not count towards the two-approach limit;
   - the PR lists which claims were checked by hand and how (unpacked package, isolated template hive,
     throwaway boot, source at the `release-<version>` tag), as in
-    [authoring-steps.md](authoring-steps.md#step-7--add-it-to-the-runtime-gate-if-it-ships-assetscs).
+    [authoring-steps.md](authoring-steps.md#step-7--add-it-to-the-runtime-gate-if-it-ships-code-in-assets).
 - [ ] Variants *inside* an approach carry their own tier. The two-host split does not fix
   intra-approach collisions — sitemap's split-index controller still maps the same `/sitemap.xml` as
   the single-file one, so it stays **Compiled**.
@@ -111,17 +107,13 @@ fix anything that fails. A skill is ready only when every applicable item passes
   - C# that registers into DI (controllers, `IContentFinder`, composers) → **site 1**,
     `Umbraco-CMS.Skills` (Clean). Clean is harmless there — ambient content to traverse and render.
   - Document Types + templates + config → **site 2**, `Umbraco-CMS.Skills.Blank` (no starter kit).
-    Clean must be absent, because Clean is itself a competing implementation of these features
-    (`xMLSitemap` type + view, `error` type + view). Asserting on the Clean host would prove Clean
-    works, not that the skill's guidance works.
+    Clean must be absent ([why](runtime-validation.md#two-hosts-split-by-artefact-type)).
   - A **Bound** example boots neither host; its fixture only needs an assembly to compile into. Any
     C# it ships still follows the rule above, and on a shared host must be inert unless configured
     (and a test must prove that).
 - [ ] Declared as `"host": "clean" | "blank"` in `.generate.json` (absent means `clean`).
 - [ ] Before assuming two approaches can share a host, check for **registration conflicts**: the same
-  route template, or any `AddUnique`/`Set*` builder extension. `SetContentLastChanceFinder` REPLACES
-  Umbraco's own `ContentFinderByConfigured404` — so a content-finder 404 approach and a config-based
-  404 approach can never both be live in one process, whatever they're named.
+  route template, or any `AddUnique`/`Set*` builder extension.
 
 **Runtime gate (skip only if the skill ships no code in `assets/`: nothing, or markdown only — and say so)**
 - [ ] `.generate.json` maps **every** placeholder the assets carry. Enforced by

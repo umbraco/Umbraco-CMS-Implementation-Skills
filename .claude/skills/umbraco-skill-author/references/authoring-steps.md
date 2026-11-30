@@ -1,8 +1,6 @@
 # Authoring steps
 
-Follow these when building a new skill. End with the
-[conformance checklist](conformance-checklist.md). Copy-paste skeletons are in
-[`skill-template.md`](../templates/skill-template.md).
+Follow these in order when building a new skill.
 
 ## Step 1 — Clarify scope
 
@@ -14,10 +12,8 @@ Pin down before writing anything (ask if ambiguous):
   an old, unversioned docs page; use the `17.latest/…/<page>.md` equivalent.
 - **Which plugin** — `content-modelling` vs `implementation`.
 - **One approach or several?** An official-docs way *and* a custom/code way → plan a decision table
-  and one reference file per approach. **Two is the maximum**, and that's a hard rule rather than a
-  style preference: the runtime gate runs one host per approach *kind* (C#/DI on the Clean host,
-  Document Types + templates + config on the starter-kit-free host), so two approaches keep it at two
-  hosts. See [runtime-validation.md](runtime-validation.md).
+  and one reference file per approach. **Two is the maximum**, a hard rule, not a style preference:
+  the runtime gate runs [one host per approach kind](runtime-validation.md#two-hosts-split-by-artefact-type).
 - **Complementary building blocks are not approaches.** A toolkit skill (`umbraco-templating`:
   template, partial, view component, hijacked controller, surface controller) routes between parts
   that work *together* and can share one `examples/` project. Deployment scenarios that share one
@@ -39,17 +35,7 @@ Pin down before writing anything (ask if ambiguous):
 
 ## Step 2 — Scaffold the folder
 
-```
-plugins/<plugin>/skills/<kebab-case-name>/
-├── SKILL.md            # required
-├── references/         # one file per approach (optional if single, trivial approach)
-├── assets/             # code templates with <Placeholder> tokens (optional)
-├── scripts/            # deterministic helpers the skill runs (optional)
-├── evals/evals.json    # objective, repeatable validation
-└── templates/          # copy-paste skeletons for authoring (optional)
-```
-
-Folder name is kebab-case and must match the `name` in frontmatter.
+Lay it out as in [`skill-template.md`](../templates/skill-template.md#folder).
 
 ## Step 3 — Write SKILL.md (keep it thin — it routes)
 
@@ -70,13 +56,9 @@ Folder name is kebab-case and must match the `name` in frontmatter.
    caching | best-for …), then a short "How to decide" with a default and the MCP→manual→fallback
    order. Directly under the table, add a bold line telling the agent to **open the reference and
    start from its asset before writing any code**, naming one or two of the traps it covers.
-   Without it, weaker models answer from SKILL.md alone.
 3. **Version compatibility.**
 4. **Best practices** — domain guidance, not just restated code.
 5. **Validation** — a pointer to `evals/evals.json`.
-
-Don't paste doc links here that already live in a reference file. Push per-approach detail and any
-`if/else`-style branching into `references/`.
 
 **Provenance.** Don't write "checked against Umbraco 17.8.2 source" into SKILL.md or a reference.
 Agents repeat a line like that as their own verification; an eval run did. Record what was checked
@@ -152,7 +134,7 @@ checked against …; run the check yourself before claiming it").
 - See the schema in [`skill-template.md`](../templates/skill-template.md), and `umbraco-sitemap`'s
   `evals/evals.json` for a worked example.
 
-## Step 7 — Add it to the runtime gate (if it ships `assets/*.cs`)
+## Step 7 — Add it to the runtime gate (if it ships code in `assets/`)
 
 Compiling the skill's own code and asserting its HTTP behaviour catches what evals can't: APIs that
 no longer exist, and output that never renders. Full detail — the `examples/<approach>/` layout, how
@@ -167,13 +149,9 @@ is gated as **Bound** instead — see that section of runtime-validation.md. Ski
 the approach ships no code at all, and then say so explicitly rather
 than leaving it ambiguous, so nobody assumes coverage that isn't there.
 
-**Documented-only skills.** A skill with no `assets/`, or with markdown assets only, ships no code, so
-there is nothing to compile and no `examples/` project. It is tier **Documented** throughout: say so in
-its `## Validation` section. The requirements-driven content-modelling skills are the case this exists for.
-They write a markdown requirements doc and apply it through the Umbraco Developer MCP or a manual walkthrough
-(one approach, two mechanisms), and they are validated by evals plus the Node requirements linter,
-`plugins/content-modelling/skills/umbraco-content-requirements-documentation/scripts/lint-requirements.mjs`, which CI runs
-against a golden requirements that must pass and a broken fixture that must fail.
+**Documented-only skills.** A skill with no `assets/`, or markdown assets only, ships no code: no
+`examples/` project, tier **Documented** throughout. The conditions for that are in the
+[conformance checklist](conformance-checklist.md).
 
 **Verifying a Documented skill by hand.** No gate runs, so check each claim the skill makes before
 the PR:
@@ -191,11 +169,10 @@ List which claims you checked, and how, in the PR body, not in the skill (see *P
 
 ## Step 8 — Audit and hand off
 
-- Run `node scripts/validate-skills.mjs` (frontmatter, spec compliance) and
-  `node scripts/generate-examples.mjs --lint` (placeholders), from the repo root.
-- Run `node scripts/check-skill-links.mjs` (links and anchors, including links into a sibling skill)
-  and `node scripts/check-skill-frontmatter.mjs` (description length, eval file references) from the
-  repo root.
+- From the repo root, run `node scripts/validate-skills.mjs` (frontmatter, spec compliance),
+  `node scripts/generate-examples.mjs --lint` (placeholders), `node scripts/check-skill-links.mjs`
+  (links and anchors, including into a sibling skill) and `node scripts/check-skill-frontmatter.mjs`
+  (description length, eval file references).
 - Self-audit against the [conformance checklist](conformance-checklist.md).
 - Hand off to `umbraco-skill-evaluator` to prove value against a baseline; iterate from results.
 

@@ -11,8 +11,7 @@ plugins/<plugin>/skills/<skill-name>/
 ├── references/<approach>.md      # one per approach, or one per task in a single-approach skill (optional)
 ├── assets/<File>.cs              # code templates with <Placeholder> tokens (optional)
 ├── scripts/<helper>.mjs          # deterministic helpers the skill runs (Node, no dependencies; optional)
-├── evals/evals.json
-└── templates/<skeleton>.md       # copy-paste skeletons for authoring (optional)
+└── evals/evals.json
 ```
 
 ## SKILL.md skeleton
@@ -52,6 +51,7 @@ Targets **Umbraco <X>+**. <Any "introduced in vX" API notes.>
 - <Domain guidance, not just restated code.>
 
 ## Validation
+<!-- Documented-only skill: state the tier in words, e.g. "Tier: Documented. An eval graded the guidance; nothing ran." -->
 Objective assertions live in [`evals/evals.json`](evals/evals.json); run them with
 `umbraco-skill-evaluator`.
 ```

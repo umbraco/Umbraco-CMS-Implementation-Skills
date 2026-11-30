@@ -1,9 +1,7 @@
 # Runtime validation (the `dotnet test` gate)
 
 `evals/evals.json` grades whether Claude *writes* the right code. This gate proves the code
-*compiles and serves* — no LLM, no grader, reproducible pass/fail, run on every PR. Both matter and
-neither substitutes for the other: an eval can score full marks on code that doesn't build, and a
-green gate says nothing about whether Claude picks the right approach.
+*compiles and serves* — no LLM, no grader, reproducible pass/fail, run on every PR.
 
 To run it: `dotnet test Umbraco-CMS.Skills.sln`. For booting the site by hand, inspecting its
 content, and debugging failures, see the `umbraco-reference-instance` skill — this file covers only
@@ -54,9 +52,8 @@ Two reasons the split exists, and neither is about tidiness:
   naming scheme dodges that.
 
 Because there is one host per approach kind, **a skill may document at most two approaches**. That cap
-is what keeps the host count at two as skills are added. An *approach* is a competing implementation
-of the same feature; deployment scenarios that share one `examples/` project (umbraco-configuration's
-profiles) add no host and are not capped.
+is what keeps the host count at two as skills are added. What counts as an approach is defined in
+[authoring-steps.md Step 1](authoring-steps.md#step-1--clarify-scope).
 
 ## When neither host can boot it: the Bound tier
 
@@ -90,16 +87,14 @@ plugins/<plugin>/skills/<skill>/
     └── ExampleHostWiring.cs                 # only if the skill needs Program.cs/config changes
 ```
 
-No generated files here: they're written into `obj/` during the build. Everything committed in this
-folder is hand-written.
+Everything committed in this folder is hand-written.
 
 Then one `<ProjectReference>` from whichever host the approach targets.
 
 Three things about this layout are load-bearing:
 
 - **One folder per approach.** Two approaches often can't coexist in one host — the sitemap skill's
-  two controllers both map `GET /sitemap.xml`, and only one `IContentLastChanceFinder` can be
-  registered at all (it's a setter). Separate projects let each be compiled even when only one can
+  two controllers both map `GET /sitemap.xml`. Separate projects let each be compiled even when only one can
   be loaded.
 - **Tests live here, but compile elsewhere.** Each test host globs its own fixtures out of
   `**/examples/*/` — `*Tests.cs` into the Clean assembly, `*BlankTests.cs` into the blank one —
@@ -114,9 +109,7 @@ Three things about this layout are load-bearing:
 ## How `.generate.json` works
 
 The generator (`scripts/generate-examples.mjs`) copies your `assets/` files into the example,
-substituting placeholders. `assets/` stays the single source of truth; the committed example is a
-mechanical projection of it, which is what lets the gate prove that *the code users are told to copy*
-is the code that was tested.
+substituting placeholders.
 
 ```json
 {
@@ -138,7 +131,7 @@ is the code that was tested.
 - **`placeholders`** — every *other* `<Token>` your assets carry, mapped to a value that exists in
   the instance. **Miss one and it silently survives into the generated code** as a literal string:
   it still compiles, so nothing complains, and the code can simply never find what it's looking for.
-  You no longer have to catch this by eye — `scripts/generate-examples.mjs` fails the build on any
+  `scripts/generate-examples.mjs` fails the build on any
   `<Token>` in a string literal or `namespace` declaration that the manifest doesn't declare, and on
   any declared placeholder no asset uses. It found exactly this bug in the sitemap skill, where an
   unmapped `<filterAlias>` had made the hide-from-sitemap filter a permanent no-op.
@@ -165,7 +158,7 @@ harness embeds the projected asset and writes it to the host's content root on
 - `Views/Shared/Components/<Name>/Default.cshtml` for a view component.
 
 Compare contents before writing, so runtime compilation isn't invalidated on every boot.
-`umbraco-templating`'s `examples/render-pipeline/` does this. Two things go with it:
+`umbraco-templating`'s `examples/render-pipeline/` does this. Three things go with it:
 
 - **Ignore what you write.** The blank host's `.gitignore` covers runtime-written views. Add an
   entry for any new folder you write to, or every test run leaves untracked files behind.
