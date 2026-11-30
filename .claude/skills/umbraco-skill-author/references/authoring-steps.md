@@ -199,8 +199,9 @@ List which claims you checked, and how, in the PR body, not in the skill (see *P
 
 - From the repo root, run `node scripts/validate-skills.mjs` (frontmatter, spec compliance),
   `node scripts/generate-examples.mjs --lint` (placeholders), `node scripts/check-skill-links.mjs`
-  (links and anchors, including into a sibling skill) and `node scripts/check-skill-frontmatter.mjs`
-  (description length, eval file references).
+  (links and anchors, including into a sibling skill), `node scripts/check-skill-frontmatter.mjs`
+  (description length, eval file references) and, for an implementation skill,
+  `node scripts/check-skill-docs.mjs` (a docs link, and `## Contents` on references over 100 lines).
 - Self-audit against the [conformance checklist](conformance-checklist.md).
 - Hand off to `umbraco-skill-evaluator` to prove value against a baseline; iterate from results.
 - If a generic trimming pass follows (`skill-tighten`), tell its reviewer which structures the house

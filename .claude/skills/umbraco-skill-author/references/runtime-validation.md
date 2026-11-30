@@ -3,9 +3,11 @@
 `evals/evals.json` grades whether Claude *writes* the right code. This gate proves the code
 *compiles and serves* — no LLM, no grader, reproducible pass/fail, run on every PR.
 
-To run it: `dotnet test Umbraco-CMS.Skills.sln`. For booting the site by hand, inspecting its
-content, and debugging failures, see the `umbraco-reference-instance` skill — this file covers only
-what *you* produce as an author.
+To run it, build the solution, then test each host in its own `dotnet test` call, never one
+`dotnet test Umbraco-CMS.Skills.sln`: the commands and the reason are in
+[`umbraco-reference-instance`](../../umbraco-reference-instance/SKILL.md#validate-a-skill-deterministically-the-ci-gate).
+That skill also covers booting the site by hand, inspecting its content and debugging failures;
+this file covers only what *you* produce as an author.
 
 ## What actually gets checked
 
