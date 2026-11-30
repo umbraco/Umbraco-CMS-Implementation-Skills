@@ -8,7 +8,7 @@ need (a single-approach skill may need no `references/` and no `assets/`).
 ```
 plugins/<plugin>/skills/<skill-name>/
 ├── SKILL.md
-├── references/<approach>.md      # one per approach (optional)
+├── references/<approach>.md      # one per approach, or one per task in a single-approach skill (optional)
 ├── assets/<File>.cs              # code templates with <Placeholder> tokens (optional)
 ├── scripts/<helper>.mjs          # deterministic helpers the skill runs (Node, no dependencies; optional)
 ├── evals/evals.json
@@ -22,7 +22,8 @@ plugins/<plugin>/skills/<skill-name>/
 name: <skill-name>
 description: >
   <What it does in one line>. Use this whenever the user asks to <trigger phrase>,
-  <another real user wording>, or <adjacent goal they'd phrase it as>.
+  <another real user wording>, or <adjacent goal they'd phrase it as>, or reports
+  <a symptom a newcomer would describe, e.g. "stuck on the installer">.
   SKIP: <non-applicable cases, e.g. non-Umbraco projects or Umbraco < X>.
 ---
 
@@ -80,6 +81,38 @@ Objective assertions live in [`evals/evals.json`](evals/evals.json); run them wi
 
 ## Done
 Tell the user: <where it lives, how to use it, any config to add>.
+```
+
+## references/<task>.md skeleton
+
+For a single-approach skill whose references split by task or topic, not by approach.
+
+```markdown
+# <Task>
+
+<What this file gets the user to, in one or two lines.> <Link the sibling reference that comes
+before or after it.>
+
+<!-- Required over 100 lines. Each entry says when to read it. -->
+## Contents
+- [Building blocks](#building-blocks-fetch-the-docs-before-implementing): the docs pages to fetch first
+- [<Situation>](#<anchor>): read when <situation or symptom>
+- [Docs corrections](#docs-corrections-umbraco-<version>): read before following a linked docs page
+
+## Building blocks (fetch the docs before implementing)
+- **<concept>**: [<title>](https://docs.umbraco.com/.../<page>.md)
+
+## <Situation>
+<Steps or rules for this situation. One section per situation the Contents names.>
+
+<!-- Only if a linked page says something a build, a boot or the shipped package disproved: -->
+## Docs corrections (Umbraco <version>)
+| Docs say | Problem | Do instead |
+|---|---|---|
+| <claim> | <what fails, verified> | <the working version> |
+
+## Done
+Tell the user: <what now exists, how to check it, what is left to them>.
 ```
 
 ## evals/evals.json skeleton

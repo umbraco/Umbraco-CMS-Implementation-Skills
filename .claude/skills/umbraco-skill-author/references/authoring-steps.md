@@ -23,7 +23,17 @@ Pin down before writing anything (ask if ambiguous):
   that work *together* and can share one `examples/` project. Deployment scenarios that share one
   example (umbraco-configuration's profiles) are not approaches either. Only competing
   implementations of the *same* feature count towards the two-approach cap.
-- **Version compatibility** — target Umbraco version and any "introduced in vX" APIs.
+- **Router or one skill?** A router (`umbraco-security`) earns its place when it sends work to
+  three or more sibling skills. With only one or two children, write one skill whose `references/`
+  split the topic, one file per task: a router in front of one or two skills is an extra hop and a
+  second description competing for the same request.
+- **Version compatibility** — target Umbraco version and any "introduced in vX" APIs. Check what
+  "latest" resolves to **today**: read the NuGet index
+  (`https://api.nuget.org/v3-flatcontainer/<package-id-in-lowercase>/index.json`) or run
+  `dotnet package search <Package> --exact-match`. The newest major can already be past the repo's
+  target (`Umbraco.Templates` gave 18 while this repo targeted 17), so "install the latest" can
+  install a version the skill was never written for. Never hard-code a version the agent should look
+  up; tell it how to find the newest release in the target major.
 - **Backoffice vs file-based** — needs the Umbraco Developer MCP / manual backoffice steps, or pure
   `.cs`/`.cshtml`? This drives the MCP→manual→fallback guidance.
 
@@ -48,6 +58,11 @@ Folder name is kebab-case and must match the `name` in frontmatter.
 - `description:` must contain both **trigger phrases** (real user wordings) AND explicit **SKIP**
   conditions (e.g. "non-Umbraco projects or Umbraco < 17"). This is what makes the skill fire at
   the right time — treat it as the most important line in the file.
+- Trigger phrases include how a newcomer, or someone mid-failure, would put it, not only the docs'
+  terms: "stuck on the installer" and "can't log in after an automated install" as well as
+  "unattended install" (open issues #46 and #79).
+- Name each topic once. Listing the topics in the what-it-does half and again in the use-when half
+  adds no trigger and is what pushes a description past 1024 characters.
 
 **Body (in this order)**
 1. One-paragraph intro.
@@ -63,9 +78,18 @@ Folder name is kebab-case and must match the `name` in frontmatter.
 Don't paste doc links here that already live in a reference file. Push per-approach detail and any
 `if/else`-style branching into `references/`.
 
+**Provenance.** Don't write "checked against Umbraco 17.8.2 source" into SKILL.md or a reference.
+Agents repeat a line like that as their own verification; an eval run did. Record what was checked
+in the PR (Step 9). If the skill must say it, attribute it to the skill ("this skill's guidance was
+checked against …; run the check yourself before claiming it").
+
 ## Step 4 — Write references/<approach>.md (one per approach)
 
 - Open with "When to choose this approach" and cross-link the alternative.
+- A single-approach skill whose topic splits into tasks (new project, unattended install, nightly
+  builds) gets one reference per **task** instead, from the task skeleton in
+  [`skill-template.md`](../templates/skill-template.md). Each `## Contents` entry says when to read
+  that section ("read when the wizard still appears").
 - List the documented **building blocks** with `.md` doc links (or links to sibling skills).
 - Instruct: **fetch the docs before implementing** where the code isn't verbatim in `assets/`.
 - Add a **Docs corrections (Umbraco <version>)** table (docs snippet | problem | use instead) for
@@ -111,11 +135,18 @@ Don't paste doc links here that already live in a reference file. Push per-appro
 
   The skill itself should tell the agent the same, including never changing `ModelsMode` or
   rewriting views to make the Razor build pass.
+
+  Build honesty covers claimed source and docs checks too: the agent must not say it verified
+  something against the Umbraco source or docs that it didn't read in that run, including by
+  repeating a provenance line from the skill.
 - Write expectations as **outcomes, not one implementation**. If there are two valid fixes (a
   `[NonAction]` override or a template-named action; renaming the method or `[ActionName]`), accept
   both, or the grader fails correct work.
-- Check the feature is **wired in**, not only written: a widget that is never invoked on the page,
-  or a partial that is never rendered, should fail an expectation.
+- Check the feature is **wired in** and **takes effect**, not only written: a widget that is never
+  invoked on the page, or a partial that is never rendered, should fail an expectation. The same
+  goes for config and workflow fixes: assert the setting reaches the process that needs it, not that
+  the key is present. Seen: a CI step that writes an env var to `$GITHUB_ENV` and boots the app in
+  the same step. `$GITHUB_ENV` applies only to later steps, so that boot never saw it.
 - How to run the evals so they measure anything (models, project fixture, isolation) is in
   `umbraco-skill-evaluator`.
 - See the schema in [`skill-template.md`](../templates/skill-template.md), and `umbraco-sitemap`'s
@@ -144,6 +175,20 @@ They write a markdown requirements doc and apply it through the Umbraco Develope
 `plugins/content-modelling/skills/umbraco-content-requirements-documentation/scripts/lint-requirements.mjs`, which CI runs
 against a golden requirements that must pass and a broken fixture that must fail.
 
+**Verifying a Documented skill by hand.** No gate runs, so check each claim the skill makes before
+the PR:
+
+- **Unpack the shipped package**, not the docs' account of it. A `.nupkg` is a zip at
+  `https://api.nuget.org/v3-flatcontainer/<id>/<version>/<id>.<version>.nupkg` (lowercase id); for
+  `Umbraco.Templates` read `template.json`, `.gitignore` and `Program.cs`.
+- **Run templates in an isolated hive**, so your own installed templates neither interfere nor change:
+  `dotnet new install <Package>::<version> --debug:custom-hive <dir>`, then pass the same
+  `--debug:custom-hive <dir>` to every `dotnet new` call.
+- **Boot a throwaway SQLite project** for any runtime claim (`node scripts/boot-check.mjs <project>`).
+- **Read the source at the release tag** (`release-<version>` in `umbraco/Umbraco-CMS`), not `main`.
+
+List which claims you checked, and how, in the PR body, not in the skill (see *Provenance* in Step 3).
+
 ## Step 8 — Audit and hand off
 
 - Run `node scripts/validate-skills.mjs` (frontmatter, spec compliance) and
@@ -166,7 +211,7 @@ against a golden requirements that must pass and a broken fixture that must fail
   folder fails `validate-skills.mjs` as a skill with no SKILL.md. Delete any you find with `rmdir`.
 - Open the PR the way earlier skill PRs did:
   - a plain title, `Add <skill-name> skill`;
-  - a body with Summary, How it is validated (tier plus local results for both hosts), Changes
-    outside the skill (flag any edit to a shared host or tooling for review), Evals (a table per
-    model), and Not covered;
+  - a body with Summary, How it is validated (tier plus local results for both hosts; for a
+    Documented skill, the claims checked by hand and how), Changes outside the skill (flag any edit
+    to a shared host or tooling for review), Evals (a table per model), and Not covered;
   - no plugin version bump.

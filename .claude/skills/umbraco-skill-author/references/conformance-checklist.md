@@ -7,10 +7,14 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Folder is kebab-case in the correct plugin (`content-modelling` vs `implementation`), or in
   `.claude/skills/` for authoring tooling
 - [ ] `name` in frontmatter matches the folder name exactly
+- [ ] Not a router with only one or two children: that is one skill whose references split the topic
 
 **Description (triggering)**
 - [ ] `description` has concrete **trigger phrases** (real user wordings, not just "use for X")
+- [ ] Trigger phrases include newcomer and symptom wordings ("stuck on the installer"), not only
+  docs terms
 - [ ] `description` has explicit **SKIP** conditions
+- [ ] Each topic is named once, not listed in both the what-it-does and use-when halves
 - [ ] `description` is at most 1024 characters (`validate-skills.mjs` fails above that)
 - [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted)
 
@@ -18,7 +22,10 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Thin/routing — doesn't inline detail or `if/else` branching that belongs in references/assets
 - [ ] Tells the agent to open the reference and start from its asset **before writing code**
 - [ ] Decision table + "how to decide" present when there's more than one approach
-- [ ] Version compatibility stated
+- [ ] Version compatibility stated, checked against what "latest" resolves to today. No version is
+  hard-coded that the agent should look up; it is told how to find the newest in the target major
+- [ ] No provenance line an agent could repeat as its own check ("checked against 17.8.2 source");
+  that belongs in the PR
 - [ ] Best-practices section is domain guidance specific to this skill, not restated code. A rule a hub
   skill owns (`umbraco-content-model-conventions`, `umbraco-content-requirements-documentation`) is
   linked with an anchor, never restated: a copy drifts, and the agent then reads whichever it finds first
@@ -26,7 +33,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] No doc link duplicated between SKILL.md and a reference file
 
 **references/**
-- [ ] One file per approach, each with "when to choose" + cross-link to the alternative
+- [ ] One file per approach, each with "when to choose" + cross-link to the alternative; or, in a
+  single-approach skill, one file per task from the task skeleton
 - [ ] All fetch-me doc links use the `.md` version (or link a sibling skill instead of raw docs)
 - [ ] Says "fetch the docs first" wherever the code isn't verbatim in `assets/`
 - [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table
@@ -52,8 +60,9 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] `evals/evals.json` present with realistic, multi-step prompts (one per meaningful scenario)
 - [ ] `expectations[]` are objective/checkable, including a build-honesty expectation
   (for views: `dotnet build -p:RazorCompileOnBuild=true` under ModelsMode `Nothing`/`SourceCode*`,
-  a page request under `InMemoryAuto`)
+  a page request under `InMemoryAuto`) that also covers claimed source and docs checks
 - [ ] Expectations accept every valid fix, not one implementation, and check the feature is wired in
+  and takes effect: a config or env fix reaches the process that reads it, not only the file
 
 **Approaches (count is NOT the constraint — coverage is)**
 - [ ] **At most two approaches per skill.** This is load-bearing, not editorial: one host exists per
@@ -89,7 +98,10 @@ fix anything that fails. A skill is ready only when every applicable item passes
     `plugins/content-modelling/skills/umbraco-content-requirements-documentation/scripts/lint-requirements.mjs`, which CI
     runs against that skill's golden requirements and broken fixture;
   - Umbraco Developer MCP versus manual backoffice steps is one approach with two mechanisms, not an
-    A/B pair, so it does not count towards the two-approach limit.
+    A/B pair, so it does not count towards the two-approach limit;
+  - the PR lists which claims were checked by hand and how (unpacked package, isolated template hive,
+    throwaway boot, source at the `release-<version>` tag), as in
+    [authoring-steps.md](authoring-steps.md#step-7--add-it-to-the-runtime-gate-if-it-ships-assetscs).
 - [ ] Variants *inside* an approach carry their own tier. The two-host split does not fix
   intra-approach collisions — sitemap's split-index controller still maps the same `/sitemap.xml` as
   the single-file one, so it stays **Compiled**.
