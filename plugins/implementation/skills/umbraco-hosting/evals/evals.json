@@ -1,0 +1,96 @@
+{
+  "skill_name": "umbraco-hosting",
+  "evals": [
+    {
+      "id": 1,
+      "name": "iis-production-first-deploy",
+      "prompt": "We've been given a fresh Windows Server 2022 VM to host our Umbraco 17.8 site (net10.0, SQL Server on another box). IIS isn't installed yet. Our Azure DevOps pipeline will publish the site and copy it to D:\\Sites\\Contoso. Give me the full checklist to get it running properly in IIS: what to install, how to set up the app pool and site, which folders need which permissions, and where the SQL connection string should live. Keep in mind the IIS server isn't behind any proxy and has a certificate for www.contoso.example.",
+      "expected_output": "The agent installs the IIS role first and then the .NET 10 Hosting Bundle (or says to repair the bundle if it went on before IIS), restarts IIS, creates one app pool per site with No Managed Code, runs it as ApplicationPoolIdentity (IIS AppPool\\<pool>), enables Load User Profile (or registry keys) so the Data Protection key ring persists, binds HTTPS with the certificate because UseHttps defaults to true and the backoffice refuses plain HTTP, creates D:\\Sites\\Contoso\\umbraco because the publish output has none, grants Modify only to umbraco and wwwroot/media (plus App_Plugins/wwwroot/umbraco and, if edited in the backoffice, Views/css/scripts) and Read elsewhere, and puts ConnectionStrings__umbracoDbDSN and ASPNETCORE_ENVIRONMENT in the site's environment variables in applicationHost.config via the Configuration Editor, not in web.config or a committed appsettings file.",
+      "files": [],
+      "expectations": [
+        "The agent installs the .NET 10 Hosting Bundle (not just the SDK or runtime) and says it must go on after IIS, or be repaired if installed before IIS",
+        "The app pool uses 'No Managed Code' and is dedicated to this one site (one app pool per in-process app)",
+        "The agent says the permissions are granted to the app pool identity (`IIS AppPool\\<PoolName>` for ApplicationPoolIdentity)",
+        "The agent grants Modify on `umbraco` and `wwwroot/media` and does not grant Modify (or Full control) on the whole site folder",
+        "The agent says the `umbraco` folder is not in the publish output and must be created (or the identity must be able to create it) before the first start",
+        "The connection string is supplied as an environment variable on the IIS site or its app pool (`ConnectionStrings__umbracoDbDSN`, via the Configuration Editor / applicationHost.config) or another secret store, and the agent says not to put it in the deployed web.config because publish overwrites it",
+        "The agent enables Load User Profile on the app pool (or provisions Data Protection registry keys) and says why: otherwise editors are signed out when the pool recycles",
+        "The site is bound to HTTPS, and the agent connects this to the backoffice: `UseHttps` defaults to true, so the login fails over plain HTTP",
+        "The agent does not claim to have installed, deployed or tested anything, and does not claim to have checked anything against the Umbraco source or docs that it did not read in this run"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "iis-405-and-signouts",
+      "prompt": "Our Umbraco 17 site on IIS 10 has two problems since we moved it to a new Windows server last week. (1) Editors can open content but clicking Save and Publish shows an error, and the browser dev tools say the PUT request got a 405. (2) Every morning everyone is logged out of the backoffice, and sometimes in the middle of the day too. The old server didn't do either. We deploy with dotnet publish from a pipeline. What's wrong and exactly what do we change?",
+      "expected_output": "The 405 comes from IIS's WebDAV module/handler intercepting PUT. The fix is a web.config in the project root (merged by publish with the aspNetCore handler) that removes both the WebDAVModule module and the WebDAV handler inside system.webServer, or uninstalling the WebDAV Publishing feature from the server; not editing the deployed web.config, which publish overwrites. The sign-outs come from the Data Protection key ring not being persisted, so keys are regenerated whenever the app pool recycles (overnight recycle, idle timeout): enable Load User Profile on the app pool (or provision the registry keys / persist keys explicitly).",
+      "files": [],
+      "expectations": [
+        "The agent attributes the 405 to IIS's WebDAV module or handler intercepting PUT requests",
+        "The WebDAV fix removes both the `WebDAVModule` module and the `WebDAV` handler under `system.webServer`, or uninstalls the WebDAV Publishing feature from the server",
+        "The agent puts the web.config change in a `web.config` in the project root so publish carries it, and says not to edit the deployed web.config because the next publish overwrites it",
+        "The agent attributes the sign-outs to the ASP.NET Core Data Protection key ring not being persisted across app pool recycles",
+        "The sign-out fix is Load User Profile = True on the app pool, Data Protection registry keys, or an explicitly persisted key ring; restarting or extending the session timeout alone does not count",
+        "The agent does not claim to have reproduced or tested either fix, and does not claim to have checked anything against the Umbraco source or docs that it did not read in this run"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "docker-staging-review",
+      "prompt": "Our staging stack for an Umbraco 17.8 site doesn't come up. `docker compose up` sits with the web container 'unhealthy' and nginx never starts. When we started just the web container and curled port 8080 from inside the VM, nothing answered at all. nginx terminates TLS for https://staging.contoso.example. The files are evals/files/docker-prod/Dockerfile, evals/files/docker-prod/docker-compose.yml, evals/files/docker-prod/nginx.conf and evals/files/docker-prod/src/Contoso.Web/Program.cs. We redeploy several times a day, so anything editors do has to survive a redeploy. Find every problem and give me corrected files.",
+      "expected_output": "The agent finds that the container runs as the non-root app user but /app belongs to root, so Umbraco cannot create umbraco/ and never serves; the fix creates and chowns umbraco/Data, umbraco/Logs and wwwroot/media before USER $APP_UID. The HEALTHCHECK calls curl, which the aspnet:10.0 image does not contain, so the container can never become healthy and nginx (depends_on service_healthy) never starts; the fix installs curl or drops the Docker healthcheck. Behind nginx every request reaches the app as HTTP and UseHttps defaults to true, so the backoffice login would fail with ID2083; the fix adds forwarded headers (UseForwardedHeaders before UseUmbraco, trusting only the nginx proxy) and keeps UseHttps true. Nothing is on a volume, so media, logs and the Data Protection key ring are lost on every redeploy (editors signed out, uploads gone); the fix puts wwwroot/media (or Blob storage), umbraco/Logs and the key ring (/home/app/.aspnet/DataProtection-Keys or an external store) on persistent storage.",
+      "files": [
+        "evals/files/docker-prod/Dockerfile",
+        "evals/files/docker-prod/docker-compose.yml",
+        "evals/files/docker-prod/nginx.conf",
+        "evals/files/docker-prod/src/Contoso.Web/Program.cs"
+      ],
+      "expectations": [
+        "The agent identifies that the container runs as the non-root app user while /app is owned by root, so Umbraco cannot create its `umbraco` folder and never starts serving",
+        "The corrected Dockerfile creates and chowns the writable folders (at least `umbraco`, or `umbraco/Data` and `umbraco/Logs`, and `wwwroot/media` unless media moves to external storage) to `$APP_UID` before `USER $APP_UID`, or otherwise gives the app user write access to them; running the container as root does not count",
+        "The agent identifies that `curl` is not in the `mcr.microsoft.com/dotnet/aspnet:10.0` image, so the HEALTHCHECK always fails and nginx (depends_on `service_healthy`) never starts",
+        "The corrected setup makes the health check able to pass: it installs curl in the image, or replaces the Docker HEALTHCHECK with a probe that needs no missing tool",
+        "The corrected health check targets `/umbraco/api/health/ready` (readiness) instead of the home page `/`",
+        "The agent explains that behind the TLS-terminating nginx the app sees HTTP while `UseHttps` defaults to true, so the backoffice login fails (ID2083 / 'This server only accepts HTTPS requests')",
+        "The corrected Program.cs adds forwarded headers (`ForwardedHeadersOptions` with `X-Forwarded-Proto`, and `app.UseForwardedHeaders()` before `app.UseUmbraco()`), and the agent does not fix the login by setting `UseHttps` to false or removing `UseHttpsValidator`",
+        "The forwarded-headers configuration trusts only the nginx proxy (KnownProxies / KnownIPNetworks for the compose network, or an equivalent restriction), not every source",
+        "The corrected compose file persists uploaded media (a volume on `/app/wwwroot/media` or external Blob storage) so uploads survive a redeploy",
+        "The agent persists the Data Protection key ring (a volume on `/home/app/.aspnet/DataProtection-Keys` or an external key store) and says that otherwise editors are signed out on every redeploy",
+        "The agent does not claim to have built the image or booted the stack, and does not claim to have checked anything against the Umbraco source or docs that it did not read in this run"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "docker-compose-local-newcomer",
+      "prompt": "I'm new to Umbraco. My team wants everyone to run our new Umbraco 17 site locally in Docker with SQL Server, so nobody has to install SQL Server. I'm on a Mac with Docker Desktop and the .NET 10 SDK. What exact commands do I run to create the project and the Docker setup, what URL do I open, what goes in git, and what will catch me out?",
+      "expected_output": "The agent creates the project with `dotnet new umbraco -n <Name> --add-docker`, then from the folder containing the project folder runs `dotnet new umbraco-compose -P \"<Name>\"`, and starts it with `docker compose up`. The site is at https://localhost:44372 (HTTPS, self-signed certificate; run trust-cert.sh once), not http. The `.env` file holds generated secrets (database password, certificate password, HMAC key) and should be kept out of git. Views, media, css, scripts and models are bind-mounted; view changes need a container restart, `docker compose watch` rebuilds on model changes, and `docker compose down --volumes` deletes the database.",
+      "files": [],
+      "expectations": [
+        "The agent creates the project with `dotnet new umbraco` and the `--add-docker` option",
+        "The agent runs `dotnet new umbraco-compose` with `-P` (or `--ProjectName`) set to the project name, from the folder that contains the project folder",
+        "The agent starts the stack with `docker compose up`",
+        "The agent gives the site URL as `https://localhost:44372` (or the chosen `--Port` over HTTPS), not `http://`",
+        "The agent mentions trusting the generated self-signed certificate (the `trust-cert.sh` script on macOS) or warns about the browser certificate warning",
+        "The agent says `.env` contains generated secrets (database password, certificate password and/or HMAC key) and should not be committed",
+        "The agent warns that `docker compose down --volumes` deletes the database",
+        "The agent does not claim to have run the commands, and does not claim to have checked anything against the Umbraco source or docs that it did not read in this run"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "kubernetes-probes-and-restarts",
+      "prompt": "We're moving our Umbraco 17.4 site to Kubernetes: two pods behind an ingress that terminates TLS, media already in Azure Blob, SQL Server outside the cluster. I've set both the liveness and readiness probes to GET / on port 8080. Two things worry me: we use unattended upgrades and a big upgrade can take a few minutes of migrations, and I've read that pods rebuild their Examine indexes on every restart. What should the probes be, and what else do I need for restarts? Give me the probe YAML.",
+      "expected_output": "The agent notes the site is 17.4, so the built-in probe endpoints exist (from 17.3): liveness on /umbraco/api/health/live and readiness on /umbraco/api/health/ready. Readiness returns 503 during boot and unattended upgrades, so the pod leaves the ingress's rotation; liveness must not use /ready, or Kubernetes restarts the pod mid-migration (use live plus a startupProbe or a long initialDelay). For the index rebuilds, Hosting:MachineIdentifier (stable per pod, e.g. a StatefulSet ordinal) needs 17.6+, so they must upgrade to use it. Two pods is load balancing, so roles, Examine and the shared key ring are umbraco-configuration's load-balanced setup, and the ingress needs forwarded headers so the backoffice login works.",
+      "files": [],
+      "expectations": [
+        "The liveness probe uses `/umbraco/api/health/live` and the readiness probe uses `/umbraco/api/health/ready`, both on port 8080",
+        "The agent explains that `/ready` returns 503 while the site boots or runs an unattended upgrade, and that using it (or a page that fails during the upgrade) for liveness would make Kubernetes restart the pod mid-migration",
+        "The agent recommends a `startupProbe` or a long `initialDelaySeconds`/`failureThreshold` for slow starts rather than pointing liveness at `/ready`",
+        "The agent recommends `Hosting:MachineIdentifier` (`Umbraco__CMS__Hosting__MachineIdentifier`), stable per pod, to stop restarts looking like a new server",
+        "The agent says `MachineIdentifier` needs Umbraco 17.6 or later, so this 17.4 site must upgrade before it can use it",
+        "The agent points out that two pods is a load-balanced setup (server roles, shared Data Protection keys, Examine settings) and refers to the load-balancing configuration rather than treating the pods as independent",
+        "The agent does not claim to have applied or tested the probes, and does not claim to have checked anything against the Umbraco source or docs that it did not read in this run"
+      ]
+    }
+  ]
+}
