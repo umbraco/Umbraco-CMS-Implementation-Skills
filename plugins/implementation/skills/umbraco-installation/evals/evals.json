@@ -80,7 +80,7 @@
       "expectations": [
         "The agent uses the Umbraco nightly feed `https://www.myget.org/F/umbraconightly/api/v3/index.json`",
         "The feed is added to a `nuget.config` in the repository (not only as a machine-wide source) so the teammate's restore works",
-        "The agent finds an exact nightly version (CLI search, the feed's version list, or an IDE) and does not suggest a wildcard version",
+        "The agent installs an exact nightly version, either one it found or a placeholder with the lookup that finds it (CLI search, the feed's version list, or an IDE), and does not suggest a wildcard version",
         "The agent does not present `X.Y.Z--build.N` as the nightly version format",
         "The agent warns that nightly builds are not for production or for databases you need to keep",
         "The agent says to reinstall the stable `Umbraco.Templates` afterwards because installing the nightly template replaced them",
