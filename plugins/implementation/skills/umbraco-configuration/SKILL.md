@@ -8,7 +8,8 @@ description: >
   production, "go live", set the runtime mode, load balance or scale out Umbraco, host Umbraco on
   Azure or App Service, move media to Blob storage, set an Umbraco setting through an environment
   variable, or fix a BootFailedException about runtime mode, HTTPS or UmbracoApplicationUrl.
-  SKIP: non-Umbraco projects, Umbraco < 17, Umbraco Cloud (its config is managed for you), and
+  SKIP: setting up IIS, Docker images and health probes (umbraco-hosting), non-Umbraco projects,
+  Umbraco < 17, Umbraco Cloud (its config is managed for you), and
   property-editor / data type configuration (that is content modelling, not appsettings).
 ---
 
