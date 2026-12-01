@@ -58,6 +58,9 @@ Lay it out as in [`skill-template.md`](../templates/skill-template.md#folder).
   "when to use" cue, and "Use it whenever" doesn't count.
 - Point the neighbours back. Add the new skill to the SKIP line, and any router table, of each
   existing skill whose triggers overlap, and list those edits under *Changes outside the skill*.
+  Check each neighbour's description length first: one already near 1024 characters
+  (`umbraco-common-pitfalls` sat at 1010) takes the pointer in its reference body or routing
+  table instead.
 
 **Body (in this order)**
 1. One-paragraph intro.
@@ -151,9 +154,14 @@ SKILL.md routing table: "When you pass a correction on, say it comes from this s
   the same step. `$GITHUB_ENV` applies only to later steps, so that boot never saw it.
 - Fixture files with planted defects need an `evals/README.md`: the defects per file, "don't fix
   them here", how to isolate the runs (snapshot the skill *and* the sibling skills it links, so its
-  `../` links resolve) and grading notes. `umbraco-installation` and `umbraco-hosting` are worked
+  `../` links resolve, including any sibling `assets/` those references point at: an
+  `umbraco-querying` run found `umbraco-configuration`'s `production.json` missing) and grading
+  notes. `umbraco-installation` and `umbraco-hosting` are worked
   examples. Check every defect expectation fails on the unfixed fixture: `umbraco-hosting`'s first
   fixture already probed `/ready`, so "probes `/ready`" passed on both sides.
+- Build traps from what you found in the source and the compiler, not from what the docs already
+  say. A trap the docs state, Sonnet's baseline usually knows: `umbraco-querying`'s partial-class
+  eval scored 7/7 without the skill on Sonnet, while its source-only traps separated both models.
 - How to run the evals so they measure anything (models, project fixture, isolation) is in
   `umbraco-skill-evaluator`.
 - See the schema in [`skill-template.md`](../templates/skill-template.md), and `umbraco-sitemap`'s
@@ -188,17 +196,28 @@ the PR:
   `dotnet new install <Package>::<version> --debug:custom-hive <dir>`, then pass the same
   `--debug:custom-hive <dir>` to every `dotnet new` call.
 - **Boot a throwaway SQLite project** for any runtime claim (`node scripts/boot-check.mjs <project>`).
+- **Compile the docs' snippets** before filling a *Docs corrections* table. Put each snippet in its
+  own Razor view (or a class library, for C#) in a scratch project on the pinned `Umbraco.Cms`, with
+  `RazorCompileOnBuild=true` and ModelsMode `Nothing`, so each error names one snippet. That found
+  seven broken snippets for `umbraco-querying` in one build. A snippet that compiles can still throw:
+  `OrderBy(x => x.GetProperty("title"))` fails at runtime, so read the type it orders by.
 - **Read the source at the release tag** (`release-<version>` in `umbraco/Umbraco-CMS`), not `main`.
+  A sparse clone gives you the tree to search:
+  `git clone --depth 1 --branch release-<version> --filter=blob:none --sparse https://github.com/umbraco/Umbraco-CMS.git`,
+  then `git sparse-checkout set src templates`.
 - **Check the defaults a docs example leaves out.** For each setting the example doesn't set, read
   its default in the options class at the release tag. `UseHttps` defaults to `true`, so every
   plain-HTTP container in the Docker docs fails the backoffice login with `ID2083`; nothing on those
-  pages says so.
+  pages says so. Do the same for a method's optional arguments: what does null or the default do?
+  `ITagQuery` with no culture returns invariant tags only, not every language; `umbraco-querying`
+  first said the opposite until a reviewer and the source caught it.
 - **Check container claims in the image**, not in the docs: `docker run --rm --entrypoint sh <image>
   -c 'command -v curl'`, then build and boot the Dockerfile the skill recommends. `aspnet:10.0` has no
   `curl`, which breaks the docs' health check.
 - **In Claude Code's sandbox** `dotnet new --debug:custom-hive` aborts (EPERM creating a mutex under
-  `/tmp/.dotnet/shm`), Docker can't reach its socket and `node --test` can't bind a port. Run those
-  outside the sandbox, with absolute paths, because `$TMPDIR` differs inside and outside it.
+  `/tmp/.dotnet/shm`), Docker can't reach its socket, `node --test` can't bind a port and
+  `raw.githubusercontent.com` is refused. Run those outside the sandbox, with absolute paths, because
+  `$TMPDIR` differs inside and outside it.
 
 List which claims you checked, and how, in the PR body, not in the skill (see *Provenance* in Step 3).
 
@@ -214,7 +233,9 @@ List which claims you checked, and how, in the PR body, not in the skill (see *P
 - If a generic trimming pass follows (`skill-tighten`), tell its reviewer which structures the house
   requires: the bold open-the-reference line that names traps, `## Contents`, *Building blocks*,
   *Docs corrections*, *Done* and the Validation tier. Otherwise it flags the trap line as a duplicate
-  of the *Docs corrections* row.
+  of the *Docs corrections* row. Name optional sections as optional and tell it never to ask for a
+  section to be added: a brief that listed Troubleshooting among the required ones got a finding
+  asking for a new Troubleshooting section, which grows the skill instead of trimming it.
 
 ## Step 9 — Ship
 

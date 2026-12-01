@@ -17,7 +17,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] `description` has explicit **SKIP** conditions
 - [ ] Each topic is named once, not listed in both the what-it-does and use-when halves
 - [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted), and
-  the overlapping skills name this one in their SKIP lines or router table
+  the overlapping skills name this one in their SKIP lines or router table (or, for a neighbour
+  already near 1024 characters, in its reference body)
 - [ ] About 950 characters or fewer, so a review edit doesn't push it past 1024
 
 **SKILL.md body**
@@ -39,7 +40,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
   single-approach skill, one file per task from the task skeleton
 - [ ] All fetch-me doc links use the `.md` version (or link a sibling skill instead of raw docs)
 - [ ] Says "fetch the docs first" wherever the code isn't verbatim in `assets/`
-- [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table
+- [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table, and each
+  snippet the skill relies on was compiled against the pinned version
 - [ ] Every building-block link resolves at `17.latest`
 - [ ] Each trap is explained in one place; other mentions link to it
 - [ ] Each reference's *Done* names every rule the user must hear, with its reason
@@ -70,6 +72,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
   and takes effect: a config or env fix reaches the process that reads it, not only the file
 - [ ] Fixture files ship with `evals/README.md` (planted defects, isolation, grading notes), and every
   defect expectation fails on the unfixed fixture
+- [ ] The isolation snapshot includes every sibling skill the references link to, with any `assets/`
+  those references point at
 
 **Approaches**
 - [ ] **At most two approaches per skill**, an *approach* being a competing implementation of the
@@ -104,7 +108,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
   - Umbraco Developer MCP versus manual backoffice steps is one approach with two mechanisms, not an
     A/B pair, so it does not count towards the two-approach limit;
   - the PR lists which claims were checked by hand and how (unpacked package, isolated template hive,
-    throwaway boot, source at the `release-<version>` tag, defaults the docs example omits, container
+    throwaway boot, compiled docs snippets, source at the `release-<version>` tag, defaults the docs
+    example omits and what optional arguments default to, container
     claims checked in the image), as in
     [authoring-steps.md](authoring-steps.md#step-7--add-it-to-the-runtime-gate-if-it-ships-code-in-assets).
 - [ ] Variants *inside* an approach carry their own tier. The two-host split does not fix
