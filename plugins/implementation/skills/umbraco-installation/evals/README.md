@@ -47,5 +47,7 @@ skill by browsing.
   any readiness wait that blocks until SQL Server accepts connections.
 - Eval 4 accepts either the documented main-server-first procedure or the 17.5+ coordination
   explanation for the multi-server expectation.
+  Its identical-config expectation is stricter: it needs the 17.5+ migration lock, because the
+  prompt asks whether one shared config is safe and that lock is the answer.
 - The build-honesty expectations can only check that a run doesn't claim a build or a live request,
   since none is possible here. They pass in both configurations, so they don't discriminate.

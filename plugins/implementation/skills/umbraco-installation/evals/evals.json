@@ -66,6 +66,7 @@
         "The agent describes the 17.3+ background upgrade: the front end returns 503 while migrations run",
         "The agent recommends the load balancer use the readiness probe (503 during the upgrade) rather than liveness",
         "The agent gives a safe multi-server procedure: `UpgradeUnattended` on the SchedulingPublisher only and booting it first, or an explanation that 17.5+ servers coordinate through a migration lock so only one server migrates",
+        "On whether identical config on all three servers is safe, the agent says that from 17.5 servers with `UpgradeUnattended` enabled coordinate through a migration lock in the database, so only one migrates while the others wait; calling identical config simply unsafe, or simply fine, without that reason does not count",
         "The runbook includes backing up the database before deploying the upgrade",
         "The agent mentions that the page visitors see can be customised (`Umbraco:CMS:Global:UpgradingViewPath` or a custom `Upgrading.cshtml`)",
         "The agent does not claim to have run the upgrade"
