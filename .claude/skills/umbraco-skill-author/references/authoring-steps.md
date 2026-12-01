@@ -73,6 +73,9 @@ Lay it out as in [`skill-template.md`](../templates/skill-template.md#folder).
 Agents repeat a line like that as their own verification; an eval run did. Record what was checked
 in the PR (Step 9). If the skill must say it, attribute it to the skill ("this skill's guidance was
 checked against …; run the check yourself before claiming it").
+A *Docs corrections* table is provenance too: agents pass its rows on as docs checks they made. In
+`umbraco-hosting`, Haiku reported a docs page as a 404 without fetching it. Add one line under the
+SKILL.md routing table: "When you pass a correction on, say it comes from this skill."
 
 ## Step 4 — Write references/<approach>.md (one per approach)
 
@@ -92,6 +95,10 @@ checked against …; run the check yourself before claiming it").
   there are none.
 - Give the step sequence: discover project context → write files (with placeholder substitution) →
   build/verify → "Done" summary for the user.
+- **Name in *Done* every rule the user must hear, with its reason.** Weaker models build their
+  closing summary from *Done*, not from the body. `umbraco-hosting`'s IIS reference said "one app
+  pool per site" in the body, and Haiku still never told the user the pool can't be shared. Once
+  *Done* named the rule and its reason, the IIS eval went from 6/9 to 9/9.
 
 ## Step 5 — assets/ (only if code is needed)
 

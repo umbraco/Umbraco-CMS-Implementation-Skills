@@ -27,7 +27,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Version compatibility stated, checked against what "latest" resolves to today. No version is
   hard-coded that the agent should look up; it is told how to find the newest in the target major
 - [ ] No provenance line an agent could repeat as its own check ("checked against 17.8.2 source");
-  that belongs in the PR
+  that belongs in the PR. A skill with *Docs corrections* tells the agent to credit them to the skill
 - [ ] Best-practices section is domain guidance specific to this skill, not restated code. A rule a hub
   skill owns (`umbraco-content-model-conventions`, `umbraco-content-requirements-documentation`) is
   linked with an anchor, never restated: a copy drifts, and the agent then reads whichever it finds first
@@ -42,6 +42,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table
 - [ ] Every building-block link resolves at `17.latest`
 - [ ] Each trap is explained in one place; other mentions link to it
+- [ ] Each reference's *Done* names every rule the user must hear, with its reason
 - [ ] (implementation skills) The skill links the Umbraco docs it's built on at least once, in SKILL.md
   or a reference. A skill with no docs link is teaching from memory
 - [ ] A reference over 100 lines starts with a `## Contents` index: links to its own sections, each
