@@ -1,0 +1,41 @@
+name: e2e
+
+on:
+  pull_request:
+
+jobs:
+  playwright:
+    runs-on: ubuntu-latest
+    services:
+      sql:
+        image: mcr.microsoft.com/mssql/server:2022-latest
+        env:
+          ACCEPT_EULA: "Y"
+          MSSQL_SA_PASSWORD: ${{ secrets.SQL_SA_PASSWORD }}
+        ports:
+          - 1433:1433
+    env:
+      ConnectionStrings__umbracoDbDSN: "Server=localhost,1433;Database=ContosoE2E;User Id=sa;Password=${{ secrets.SQL_SA_PASSWORD }};TrustServerCertificate=True"
+      ConnectionStrings__umbracoDbDSN_ProviderName: "System.Data.SqlClient"
+      Umbraco__CMS__Unattended__InstallUnattended: "true"
+      Umbraco__CMS__Unattended__UnattendedUserEmail: "e2e@contoso.test"
+      Umbraco__CMS__Unattended__UnattendedUserPassword: "Admin123!"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+      - name: Start Umbraco
+        run: |
+          dotnet run --project src/Contoso.Web --urls http://localhost:5000 > umbraco.log 2>&1 &
+      - name: Wait for site
+        run: |
+          for i in $(seq 1 60); do curl -sf http://localhost:5000/ && exit 0; sleep 5; done
+          cat umbraco.log; exit 1
+      - name: Playwright
+        run: npx playwright test
+        env:
+          UMBRACO_USER: e2e@contoso.test
+          UMBRACO_PASSWORD: Admin123!
+      - name: Working tree is clean
+        run: git diff --exit-code
