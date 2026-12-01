@@ -112,13 +112,14 @@ its runner's environment file only reaches *later* steps, not one started in the
   problem details, the liveness probe returns 200 and the readiness probe 503. Earlier versions
   migrate before the server listens. To customise that page, use the
   [`umbraco-custom-maintenance-page`](../../umbraco-custom-maintenance-page/SKILL.md) skill.
-- **Load-balanced sites.** The documented procedure works on every 17 version: enable
+- **Load-balanced sites: is one shared config safe?** When the version being deployed is 17.5 or
+  later, yes, and the migration lock is the reason to give: servers that all have
+  `UpgradeUnattended` enabled coordinate, so one claims the lock in the database and migrates while
+  the rest wait, and a claim older than `MigrationClaimTimeout` (default 2 hours) can be taken over
+  if the leader died. Below 17.5, or to stay conservative, use the documented procedure: enable
   `UpgradeUnattended` on the main (SchedulingPublisher) server only, boot it, wait for the upgrade to
-  finish (its readiness probe turns 200), then boot the subscriber servers. From 17.5, servers that
-  all have `UpgradeUnattended` enabled also coordinate: one claims the migration lock in the
-  database and migrates, the rest wait for it, and a claim older than `MigrationClaimTimeout`
-  (default 2 hours) can be taken over if the leader died. Server roles themselves are set up in the
-  [`umbraco-configuration`](../../umbraco-configuration/SKILL.md) skill.
+  finish (its readiness probe turns 200), then boot the subscriber servers. Server roles themselves
+  are set up in the [`umbraco-configuration`](../../umbraco-configuration/SKILL.md) skill.
 
 ## Docs corrections (Umbraco 17)
 
