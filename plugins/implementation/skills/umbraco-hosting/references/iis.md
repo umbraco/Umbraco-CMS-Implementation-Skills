@@ -132,7 +132,8 @@ Which settings to supply is [`umbraco-configuration`](../../umbraco-configuratio
 
 ## Done
 
-Tell the user which pool and identity the site runs under, which folders were granted Modify,
-where the secrets live (the site's environment variables, not `web.config`), whether Load User
-Profile is on, and what is still theirs to do (certificate and HTTPS binding, the load
+Tell the user which pool and identity the site runs under, and that the pool must not be shared
+with another app (in-process hosting can't), which folders were granted Modify, where the secrets
+live (the site's environment variables, not `web.config`, which the next publish overwrites),
+whether Load User Profile is on, and what is still theirs to do (certificate and HTTPS binding, the load
 balancer's health check). Don't say the site was deployed or tested unless you did it.

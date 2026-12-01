@@ -29,7 +29,8 @@ health-probes.md together.
 **Open the reference for the task before giving any command, configuration or Dockerfile.** The
 Umbraco docs pages they link are behind Umbraco 17 in places, and the references list the
 corrections: the docs' Docker health check calls `curl`, which the .NET 10 image doesn't have, and
-their SQLite container serves plain HTTP, which the backoffice login refuses by default.
+their SQLite container serves plain HTTP, which the backoffice login refuses by default. When you
+pass a correction on, say it comes from this skill, not from a docs page you checked.
 
 ## Version compatibility
 
