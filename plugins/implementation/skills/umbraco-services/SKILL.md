@@ -8,7 +8,7 @@ description: >
   "singleton or scoped", "cannot consume scoped service from singleton", "get the root node in
   code", or "react when a page is unpublished". SKIP: views, partials, view components, template
   controllers (umbraco-templating); composer ordering, replacing built-ins, collection builders
-  (umbraco-composing); performance audits (umbraco-common-pitfalls); 404 pages
+  (umbraco-composing); traversal, tags, Models Builder (umbraco-querying); performance audits (umbraco-common-pitfalls); 404 pages
   (umbraco-custom-error-pages); headless clients; non-Umbraco or Umbraco below 17.
 ---
 
