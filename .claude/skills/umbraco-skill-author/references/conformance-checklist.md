@@ -7,18 +7,28 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Folder is kebab-case in the correct plugin (`content-modelling` vs `implementation`), or in
   `.claude/skills/` for authoring tooling
 - [ ] `name` in frontmatter matches the folder name exactly
+- [ ] Not a router with only one or two children: that is one skill whose references split the topic
+- [ ] Every topic of the card that another skill already owns is a SKIP line and a link, not new content
 
 **Description (triggering)**
 - [ ] `description` has concrete **trigger phrases** (real user wordings, not just "use for X")
+- [ ] Trigger phrases include newcomer and symptom wordings ("stuck on the installer"), not only
+  docs terms
 - [ ] `description` has explicit **SKIP** conditions
-- [ ] `description` is at most 1024 characters (`validate-skills.mjs` fails above that)
-- [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted)
+- [ ] Each topic is named once, not listed in both the what-it-does and use-when halves
+- [ ] Doesn't collide with an existing skill's triggers (or the overlap is intentional and noted), and
+  the overlapping skills name this one in their SKIP lines or router table (or, for a neighbour
+  already near 1024 characters, in its reference body)
+- [ ] About 950 characters or fewer, so a review edit doesn't push it past 1024
 
 **SKILL.md body**
 - [ ] Thin/routing — doesn't inline detail or `if/else` branching that belongs in references/assets
 - [ ] Tells the agent to open the reference and start from its asset **before writing code**
 - [ ] Decision table + "how to decide" present when there's more than one approach
-- [ ] Version compatibility stated
+- [ ] Version compatibility stated, checked against what "latest" resolves to today. No version is
+  hard-coded that the agent should look up; it is told how to find the newest in the target major
+- [ ] No provenance line an agent could repeat as its own check ("checked against 17.8.2 source");
+  that belongs in the PR. A skill with *Docs corrections* tells the agent to credit them to the skill
 - [ ] Best-practices section is domain guidance specific to this skill, not restated code. A rule a hub
   skill owns (`umbraco-content-model-conventions`, `umbraco-content-requirements-documentation`) is
   linked with an anchor, never restated: a copy drifts, and the agent then reads whichever it finds first
@@ -26,10 +36,17 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] No doc link duplicated between SKILL.md and a reference file
 
 **references/**
-- [ ] One file per approach, each with "when to choose" + cross-link to the alternative
+- [ ] One file per approach, each with "when to choose" + cross-link to the alternative; or, in a
+  single-approach skill, one file per task from the task skeleton
 - [ ] All fetch-me doc links use the `.md` version (or link a sibling skill instead of raw docs)
 - [ ] Says "fetch the docs first" wherever the code isn't verbatim in `assets/`
-- [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table
+- [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table, and each
+  snippet the skill relies on was compiled against the pinned version
+- [ ] Every building-block link resolves at `17.latest`
+- [ ] Every HTTP behaviour the skill states (status code, response shape, a setting's effect) was
+  seen on a running instance, and every "arrived in vX" was checked in that version's package
+- [ ] Each trap is explained in one place; other mentions link to it
+- [ ] Each reference's *Done* names every rule the user must hear, with its reason
 - [ ] (implementation skills) The skill links the Umbraco docs it's built on at least once, in SKILL.md
   or a reference. A skill with no docs link is teaching from memory
 - [ ] A reference over 100 lines starts with a `## Contents` index: links to its own sections, each
@@ -52,15 +69,18 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] `evals/evals.json` present with realistic, multi-step prompts (one per meaningful scenario)
 - [ ] `expectations[]` are objective/checkable, including a build-honesty expectation
   (for views: `dotnet build -p:RazorCompileOnBuild=true` under ModelsMode `Nothing`/`SourceCode*`,
-  a page request under `InMemoryAuto`)
+  a page request under `InMemoryAuto`) that also covers claimed source and docs checks
 - [ ] Expectations accept every valid fix, not one implementation, and check the feature is wired in
+  and takes effect: a config or env fix reaches the process that reads it, not only the file
+- [ ] Fixture files ship with `evals/README.md` (planted defects, isolation, grading notes), and every
+  defect expectation fails on the unfixed fixture
+- [ ] The isolation snapshot includes every sibling skill the references link to, with any `assets/`
+  those references point at
 
-**Approaches (count is NOT the constraint — coverage is)**
-- [ ] **At most two approaches per skill.** This is load-bearing, not editorial: one host exists per
-  approach *kind* (below), so two approaches keep the gate at exactly two hosts however many skills
-  are added. A third approach means a third host. An *approach* is a competing implementation of
-  the same feature. Deployment scenarios that share one `examples/` project (umbraco-configuration's
-  profiles) are not approaches and are not capped, because they add no host.
+**Approaches**
+- [ ] **At most two approaches per skill**, an *approach* being a competing implementation of the
+  same feature. Complementary building blocks or deployment scenarios that share one `examples/`
+  project count as one ([why the cap exists](runtime-validation.md#two-hosts-split-by-artefact-type)).
 - [ ] Each approach declares a coverage tier, and the tier is true:
   | Tier | Requires | What you may then claim |
   |---|---|---|
@@ -72,8 +92,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
   configuration the reference hosts cannot boot (Production mode, load balancing, a cloud platform).
   A skill where nothing runs isn't gated. The one exception is a **Documented-only** skill, below.
 - [ ] **Documented** is only legal when the approach ships no code at all. "Committed but ungated" is
-  not a tier. Markdown in `assets/` is not code: a skill whose assets are all `.md` ships no code.
-- [ ] Complementary building blocks sharing one example are counted as one approach, not several.
+  not a tier.
 - [ ] **Documented-only skills.** A skill that ships no code (no `assets/`, or markdown assets only)
   is tier **Documented** throughout, with no Asserted approach and no `examples/`. That is legal only
   when all of these hold:
@@ -89,7 +108,12 @@ fix anything that fails. A skill is ready only when every applicable item passes
     `plugins/content-modelling/skills/umbraco-content-requirements-documentation/scripts/lint-requirements.mjs`, which CI
     runs against that skill's golden requirements and broken fixture;
   - Umbraco Developer MCP versus manual backoffice steps is one approach with two mechanisms, not an
-    A/B pair, so it does not count towards the two-approach limit.
+    A/B pair, so it does not count towards the two-approach limit;
+  - the PR lists which claims were checked by hand and how (unpacked package, isolated template hive,
+    throwaway boot, compiled docs snippets, source at the `release-<version>` tag, defaults the docs
+    example omits and what optional arguments default to, container
+    claims checked in the image), as in
+    [authoring-steps.md](authoring-steps.md#step-7--add-it-to-the-runtime-gate-if-it-ships-code-in-assets).
 - [ ] Variants *inside* an approach carry their own tier. The two-host split does not fix
   intra-approach collisions — sitemap's split-index controller still maps the same `/sitemap.xml` as
   the single-file one, so it stays **Compiled**.
@@ -99,17 +123,13 @@ fix anything that fails. A skill is ready only when every applicable item passes
   - C# that registers into DI (controllers, `IContentFinder`, composers) → **site 1**,
     `Umbraco-CMS.Skills` (Clean). Clean is harmless there — ambient content to traverse and render.
   - Document Types + templates + config → **site 2**, `Umbraco-CMS.Skills.Blank` (no starter kit).
-    Clean must be absent, because Clean is itself a competing implementation of these features
-    (`xMLSitemap` type + view, `error` type + view). Asserting on the Clean host would prove Clean
-    works, not that the skill's guidance works.
+    Clean must be absent ([why](runtime-validation.md#two-hosts-split-by-artefact-type)).
   - A **Bound** example boots neither host; its fixture only needs an assembly to compile into. Any
     C# it ships still follows the rule above, and on a shared host must be inert unless configured
     (and a test must prove that).
 - [ ] Declared as `"host": "clean" | "blank"` in `.generate.json` (absent means `clean`).
 - [ ] Before assuming two approaches can share a host, check for **registration conflicts**: the same
-  route template, or any `AddUnique`/`Set*` builder extension. `SetContentLastChanceFinder` REPLACES
-  Umbraco's own `ContentFinderByConfigured404` — so a content-finder 404 approach and a config-based
-  404 approach can never both be live in one process, whatever they're named.
+  route template, or any `AddUnique`/`Set*` builder extension.
 
 **Runtime gate (skip only if the skill ships no code in `assets/`: nothing, or markdown only — and say so)**
 - [ ] `.generate.json` maps **every** placeholder the assets carry. Enforced by
