@@ -43,6 +43,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table, and each
   snippet the skill relies on was compiled against the pinned version
 - [ ] Every building-block link resolves at `17.latest`
+- [ ] Every HTTP behaviour the skill states (status code, response shape, a setting's effect) was
+  seen on a running instance, and every "arrived in vX" was checked in that version's package
 - [ ] Each trap is explained in one place; other mentions link to it
 - [ ] Each reference's *Done* names every rule the user must hear, with its reason
 - [ ] (implementation skills) The skill links the Umbraco docs it's built on at least once, in SKILL.md

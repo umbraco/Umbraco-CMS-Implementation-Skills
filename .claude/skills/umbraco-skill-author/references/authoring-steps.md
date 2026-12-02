@@ -162,6 +162,9 @@ SKILL.md routing table: "When you pass a correction on, say it comes from this s
 - Build traps from what you found in the source and the compiler, not from what the docs already
   say. A trap the docs state, Sonnet's baseline usually knows: `umbraco-querying`'s partial-class
   eval scored 7/7 without the skill on Sonnet, while its source-only traps separated both models.
+- Check each expectation's premise on a running instance before the runs. One built on a wrong
+  assumption fails correct work on both sides: `umbraco-delivery-api-setup` first required a nested
+  `expand` for an image that the API returns without one.
 - How to run the evals so they measure anything (models, project fixture, isolation) is in
   `umbraco-skill-evaluator`.
 - See the schema in [`skill-template.md`](../templates/skill-template.md), and `umbraco-sitemap`'s
@@ -201,6 +204,13 @@ the PR:
   `RazorCompileOnBuild=true` and ModelsMode `Nothing`, so each error names one snippet. That found
   seven broken snippets for `umbraco-querying` in one build. A snippet that compiles can still throw:
   `OrderBy(x => x.GetProperty("title"))` fails at runtime, so read the type it orders by.
+- **Send the request for any HTTP claim**: a status code, what a query returns, what a setting changes
+  on the wire. Boot the reference instance (`umbraco-reference-instance`) and send it; in curl, pass
+  `-g`, or `[` and `]` in a query string are read as a URL range. For when an API arrived, grep the XML
+  docs each package version ships (`~/.nuget/packages/umbraco.cms.core/<version>/lib/*/Umbraco.Core.xml`).
+  For `umbraco-delivery-api-setup` this disproved three claims: a preview request without a key
+  returns 401 (the docs say drafts are left out), `dotnet new umbraco` adds `AddDeliveryApi()` only
+  with `-da`, and `IUrlProvider.GetPreviewUrlAsync` arrived in 17.0, not 16.
 - **Read the source at the release tag** (`release-<version>` in `umbraco/Umbraco-CMS`), not `main`.
   A sparse clone gives you the tree to search:
   `git clone --depth 1 --branch release-<version> --filter=blob:none --sparse https://github.com/umbraco/Umbraco-CMS.git`,
@@ -235,7 +245,8 @@ List which claims you checked, and how, in the PR body, not in the skill (see *P
   *Docs corrections*, *Done* and the Validation tier. Otherwise it flags the trap line as a duplicate
   of the *Docs corrections* row. Name optional sections as optional and tell it never to ask for a
   section to be added: a brief that listed Troubleshooting among the required ones got a finding
-  asking for a new Troubleshooting section, which grows the skill instead of trimming it.
+  asking for a new Troubleshooting section, which grows the skill instead of trimming it. A brief to
+  paste into its prompt is in [`reviewer-house-rules.md`](reviewer-house-rules.md).
 
 ## Step 9 — Ship
 
