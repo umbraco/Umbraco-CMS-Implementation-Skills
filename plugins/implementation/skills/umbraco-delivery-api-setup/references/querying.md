@@ -111,6 +111,7 @@ The Media Delivery API has to be enabled on its own (see
 ## Done
 
 Tell the user: the request(s) the front end should make, which headers it sends, and what the
-response proved (item count, an expanded picker with properties). If their existing code uses the v1
-`expand=all` or `expand=property:alias`, say plainly that v2 ignores it and returns empty pickers, so
-they replace it everywhere, not only in the request you wrote.
+response proved (item count, an expanded picker with properties). A paged list always sends `sort`,
+because without it the order is index relevance and pages can repeat or skip items. If their
+existing code uses the v1 `expand=all` or `expand=property:alias`, say plainly that v2 ignores it and
+returns empty pickers, so they replace it everywhere, not only in the request you wrote.

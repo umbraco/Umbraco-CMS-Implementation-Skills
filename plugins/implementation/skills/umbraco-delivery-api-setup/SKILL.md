@@ -4,9 +4,9 @@ description: >
   Set up and query the Umbraco 17+ Content and Media Delivery API for a headless front end
   (Next.js, Nuxt or another head), including draft preview and an external "Save and preview" button.
   Use this whenever the user asks to go headless with Umbraco, enable or configure the Delivery API,
-  set the API key or PublicAccess, hide content types from the API, rebuild DeliveryApiContentIndex,
+  set the API key or PublicAccess, hide content types from the API,
   get content or media as JSON, query, filter, sort or page content from a front end, expand a picker
-  or block or limit fields, query one site or culture (Start-Item, Accept-Language), preview drafts
+  or block, query one site or culture (Start-Item, Accept-Language), preview drafts
   on a headless site, or asks why the Delivery API returns no items, 401, or pickers without their
   properties.
   SKIP: custom selectors, filters, sorts, endpoints or property editor output for the Delivery API;
@@ -30,12 +30,12 @@ requests, and a preview button for an external front end). Pick the rows the req
 **Before writing config, queries or code, open the reference for each row and start from its
 asset.** They cover the traps that make the API look broken while returning 200: an index that was
 never rebuilt, and the v1 `expand=property:alias` syntax, which v2
-ignores without an error.
+ignores without an error. When you pass a correction on, say it comes from this skill.
 
 ## Version compatibility
 
-Targets **Umbraco 17+** and the `v2` endpoints. Checked against `Umbraco.Cms` 17.5.3.
-`IUrlProvider.GetPreviewUrlAsync`, which the external preview option is built on, is new in 17.0.
+Targets **Umbraco 17+** and the `v2` endpoints. `IUrlProvider.GetPreviewUrlAsync`, which the
+external preview option is built on, is new in 17.0.
 
 ## Best practices
 

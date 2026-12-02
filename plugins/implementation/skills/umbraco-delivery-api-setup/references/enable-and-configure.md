@@ -57,6 +57,10 @@ content it exposes.
 
 ## Done
 
-Tell the user: what was added to `appsettings.json` and where the key is stored, that
-`DeliveryApiContentIndex` was rebuilt (or that they must rebuild it), which types are hidden, and the
-request that proved it works.
+Tell the user:
+- what was added to `appsettings.json`, and where the key is stored: out of source control and out
+  of the browser, because it unlocks every draft;
+- that `DeliveryApiContentIndex` was rebuilt, or that they must rebuild it, because until then list
+  queries return `total: 0` while single items work;
+- which types are hidden, and that changing that list needs another rebuild;
+- the request that proved it works, or that none was made.

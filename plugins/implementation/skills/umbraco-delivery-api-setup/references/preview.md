@@ -59,5 +59,9 @@ could not be run, say so rather than calling the option verified.
 
 ## Done
 
-Tell the user: where the three files went, the two settings to set and where, the payload the front
-end must verify, and that the front end's server (never the browser) sends `Api-Key`.
+Tell the user:
+- where the three files went, and the two settings to set, with the secret outside source control;
+- the payload the front end must verify, and that the link carries a signature, never the API key,
+  because the link stays in the editor's browser history;
+- that only the front end's server sends `Api-Key`, because the key unlocks every draft;
+- that the option was not seen in a live backoffice, if it wasn't.

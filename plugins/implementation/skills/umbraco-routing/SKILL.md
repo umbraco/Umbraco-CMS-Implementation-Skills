@@ -54,6 +54,9 @@ match every URL it invents. A missing Umbraco Developer MCP is no reason to pick
 **Open the reference before writing anything.** Several Umbraco 17 behaviours that break routing
 are only covered there, including a config key the docs misname.
 
+A headless front end reading the Delivery API is the
+[`umbraco-delivery-api-setup`](../umbraco-delivery-api-setup/SKILL.md) skill, not this one.
+
 ## Version compatibility
 
 Targets **Umbraco 17+**; the assets compile and serve on `Umbraco.Cms` 17.5.3. Since 15, Umbraco stores each
