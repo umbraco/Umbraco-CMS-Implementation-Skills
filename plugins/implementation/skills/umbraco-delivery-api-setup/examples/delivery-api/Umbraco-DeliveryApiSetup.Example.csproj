@@ -1,0 +1,25 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VALIDATION-ONLY example project for the umbraco-delivery-api-setup skill.
+
+    Loaded by SITE 1 (Umbraco-CMS.Skills, Clean), which already has the Delivery API enabled. The
+    skill's assets are projected from assets/ into obj/ at build time (plugins/Directory.Build.props):
+    the preview URL provider and its composer are compiled; the manifest, the appsettings block and
+    the .http requests are embedded, and DeliveryApiSetupTests reads them back. Not shipped.
+
+    The provider is inert until ExternalPreview:BaseUrl and ExternalPreview:SigningSecret are set, so
+    referencing it from the shared host changes no other example's behaviour.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Umbraco.Skills.Examples.DeliveryApiSetup</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="Umbraco.Cms.Web.Website" />
+  </ItemGroup>
+
+</Project>

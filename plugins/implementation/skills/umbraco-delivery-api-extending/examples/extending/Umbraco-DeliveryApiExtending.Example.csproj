@@ -1,0 +1,27 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VALIDATION-ONLY example project for the umbraco-delivery-api-extending skill.
+
+    Loaded by SITE 1 (Umbraco-CMS.Skills, Clean), which has the Delivery API enabled. The skill's
+    assets are projected from assets/ into obj/ at build time (plugins/Directory.Build.props) and
+    compiled; Umbraco finds the filter, sort, index handlers and value converter by type scanning and
+    MVC finds the controller. DeliveryApiExtendingTests rebuilds DeliveryApiContentIndex first, then
+    asserts each piece over HTTP or in-process.
+
+    Inert for other examples: prefixed index fields, query options only used when named, its own route,
+    and a converter for an editor alias nothing on Clean uses.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Umbraco.Skills.Examples.DeliveryApiExtending</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The metapackage, for Umbraco.Cms.Api.Delivery (the endpoint base classes). -->
+    <PackageReference Include="Umbraco.Cms" />
+  </ItemGroup>
+
+</Project>
