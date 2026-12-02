@@ -9,7 +9,7 @@ description: >
   or block, query one site or culture (Start-Item, Accept-Language), preview drafts
   on a headless site, or asks why the Delivery API returns no items, 401, or pickers without their
   properties.
-  SKIP: custom selectors, filters, sorts, endpoints or property editor output for the Delivery API;
+  SKIP: custom query options, endpoints or property output (umbraco-delivery-api-extending);
   member-protected content and member login through the API; Delivery API output caching; CORS
   (umbraco-security); Razor-rendered sites (umbraco-templating); non-Umbraco projects and Umbraco
   below 17.

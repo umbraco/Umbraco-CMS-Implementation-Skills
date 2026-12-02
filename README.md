@@ -57,6 +57,7 @@ workflow; the others link into them.
 | `umbraco-design-fundamentals` | Stylesheets and scripts in `wwwroot`, rendering content and media in Razor, and a guided path for a whole design |
 | `umbraco-security` | Entry point for securing a site: HTTPS behind proxies, CORS for headless front ends, user and member login rules, authorization, production hardening; routes CSP, SSO and 2FA to their own skills |
 | `umbraco-delivery-api-setup` | Turns on and queries the Content and Media Delivery API for a headless front end, with runtime-tested sample requests and an external "Save and preview" option |
+| `umbraco-delivery-api-extending` | Custom Delivery API filter, sort and fetch options, property editor output and endpoints, with runtime-tested handlers that index published values and keep member access checks |
 
 ## Quick Start
 
