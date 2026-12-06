@@ -80,6 +80,11 @@ A *Docs corrections* table is provenance too: agents pass its rows on as docs ch
 `umbraco-hosting`, Haiku reported a docs page as a 404 without fetching it. Add one line under the
 SKILL.md routing table: "When you pass a correction on, say it comes from this skill."
 
+**Router rows for topics no skill owns yet** say how to do the thing, then the caveat. A caveat
+alone reads as advice against it: `umbraco-content-delivery-api`'s output-caching row first said
+only "off by default; rarely why content is stale", and Haiku left caching off when the user asked
+for it. Naming the settings fixed it.
+
 ## Step 4 — Write references/<approach>.md (one per approach)
 
 - Open with "When to choose this approach" and cross-link the alternative.
@@ -96,6 +101,10 @@ SKILL.md routing table: "When you pass a correction on, say it comes from this s
 - Add a **Docs corrections (Umbraco <version>)** table (docs snippet | problem | use instead) for
   every snippet on the linked pages that a build or the gate disproved. Leave the section out when
   there are none.
+- When every path reads a shared reference (`access-rules.md` in
+  `umbraco-delivery-api-protected-content`), put a correction that applies to more than one path
+  there. A row in one path's reference never reaches the other: the docs' wrong header name was
+  first corrected only in the sign-in reference, out of the server-to-server path's reach.
 - Give the step sequence: discover project context → write files (with placeholder substitution) →
   build/verify → "Done" summary for the user.
 - **Name in *Done* every rule the user must hear, with its reason.** Weaker models build their
@@ -162,6 +171,8 @@ SKILL.md routing table: "When you pass a correction on, say it comes from this s
 - Build traps from what you found in the source and the compiler, not from what the docs already
   say. A trap the docs state, Sonnet's baseline usually knows: `umbraco-querying`'s partial-class
   eval scored 7/7 without the skill on Sonnet, while its source-only traps separated both models.
+  General hygiene traps are no better: `umbraco-content-delivery-api`'s launch review planted a
+  committed API key and a `NEXT_PUBLIC_` key, and both models scored 8/8 without the skill.
 - Check each expectation's premise on a running instance before the runs. One built on a wrong
   assumption fails correct work on both sides: `umbraco-delivery-api-setup` first required a nested
   `expand` for an image that the API returns without one.
@@ -211,6 +222,12 @@ the PR:
   For `umbraco-delivery-api-setup` this disproved three claims: a preview request without a key
   returns 401 (the docs say drafts are left out), `dotnet new umbraco` adds `AddDeliveryApi()` only
   with `-da`, and `IUrlProvider.GetPreviewUrlAsync` arrived in 17.0, not 16.
+- **Reproduce "switched on without a rebuild" traps on a fresh install.** The reference instances
+  keep their Examine indexes between boots, so a trap that only shows before the first rebuild can't
+  be seen there: `umbraco-delivery-api-protected-content`'s probe for empty queries after enabling
+  member authorization found the index already carrying the new fields. Use a fresh install: a
+  throwaway project, or `boot-check.mjs` with `--seed-sql`. If you can't, note in the PR that the
+  claim rests on the source, and keep that note out of the skill (see *Provenance*).
 - **Read the source at the release tag** (`release-<version>` in `umbraco/Umbraco-CMS`), not `main`.
   A sparse clone gives you the tree to search:
   `git clone --depth 1 --branch release-<version> --filter=blob:none --sparse https://github.com/umbraco/Umbraco-CMS.git`,

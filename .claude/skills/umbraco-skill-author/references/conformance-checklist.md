@@ -46,6 +46,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] Every HTTP behaviour the skill states (status code, response shape, a setting's effect) was
   seen on a running instance, and every "arrived in vX" was checked in that version's package
 - [ ] Each trap is explained in one place; other mentions link to it
+- [ ] A docs correction that applies to several paths sits in the reference they all read
+- [ ] (routers) A row for a topic no skill owns says how to do it, not only a caveat
 - [ ] Each reference's *Done* names every rule the user must hear, with its reason
 - [ ] (implementation skills) The skill links the Umbraco docs it's built on at least once, in SKILL.md
   or a reference. A skill with no docs link is teaching from memory
