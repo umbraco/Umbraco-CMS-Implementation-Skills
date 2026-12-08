@@ -51,7 +51,7 @@ site's installed `Umbraco.Cms` version before relying on them.
   the container user needs Modify on a short list of folders, not on the whole site.
 - **One build, configured per environment.** Secrets and per-server values go in environment
   variables set by the host or pipeline, never in a deployed `web.config` or a committed file:
-  which settings is [`umbraco-configuration`](../umbraco-configuration/SKILL.md)'s job.
+  which settings is `umbraco-configuration`'s job.
 
 ## Validation
 

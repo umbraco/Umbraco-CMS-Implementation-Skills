@@ -46,7 +46,7 @@ For containers use [docker.md](docker.md); for the load balancer's health check 
   in memory and every recycle signs editors out and breaks open forms.
 - **Bind HTTPS.** Over an `http` binding the backoffice login fails (`ID2083`; why:
   [docker.md](docker.md#https-behind-the-proxy)). Redirecting `http` to `https` and HSTS are
-  [`umbraco-security`'s HTTPS reference](../../umbraco-security/references/https.md).
+  `umbraco-security` → `references/https.md`.
 - **Cold starts.** IIS stops an idle pool after 20 minutes, and the next visitor waits for
   Umbraco to boot. For a production site set Start Mode `AlwaysRunning`, Idle Time-out `0` and the
   site's Preload Enabled `True` (needs the Application Initialization feature).
@@ -98,7 +98,7 @@ pool work too; pick one place per server:
    (`SQL01\INSTANCE`), not JSON-escaped.
 4. Apply, then recycle the pool.
 
-Which settings to supply is [`umbraco-configuration`](../../umbraco-configuration/SKILL.md).
+Which settings to supply is `umbraco-configuration`'s job.
 
 ## Local IIS for development
 
@@ -127,7 +127,7 @@ Which settings to supply is [`umbraco-configuration`](../../umbraco-configuratio
 | Docs say | Problem | Do instead |
 |---|---|---|
 | Hosting in IIS: add `<modules runAllManagedModulesForAllRequests="false"><remove name="WebDAVModule" /></modules>` to `web.config` | Only the module, with no enclosing element and no file to put it in: publish generates `web.config`, and the WebDAV **handler** also intercepts PUT | Add a `web.config` to the project root with `<system.webServer><modules><remove name="WebDAVModule" /></modules><handlers><remove name="WebDAV" /></handlers></system.webServer>` inside `<location path="." inheritInChildApplications="false">`; publish merges the `aspNetCore` handler into it |
-| Lock access to the Umbraco folder | The `17.latest` URL returns "Page Not Found"; only the unversioned page exists | Use [`umbraco-security`'s hardening reference](../../umbraco-security/references/hardening.md), which also corrects that page's exemptions |
+| Lock access to the Umbraco folder | The `17.latest` URL returns "Page Not Found"; only the unversioned page exists | Use `umbraco-security` → `references/hardening.md`, which also corrects that page's exemptions |
 | Permissions table | Lists project folders; doesn't say `umbraco` is absent from the publish output | Create `umbraco` under the site root and grant it before the first start |
 
 ## Done

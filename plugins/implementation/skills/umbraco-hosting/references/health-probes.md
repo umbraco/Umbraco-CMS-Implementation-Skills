@@ -2,7 +2,7 @@
 
 Point a load balancer, Docker, Kubernetes or App Service at Umbraco's liveness and readiness
 endpoints. These are infrastructure probes, not the backoffice Health Check dashboard (custom
-checks there are [`umbraco-health-check`](../../umbraco-health-check/SKILL.md)). Hosting itself is [iis.md](iis.md) and
+checks there are the `umbraco-health-check` skill). Hosting itself is [iis.md](iis.md) and
 [docker.md](docker.md), which also covers pods that rebuild their indexes on every restart.
 
 ## Building blocks (fetch the docs before implementing)
@@ -31,7 +31,8 @@ Below 17.3 neither endpoint exists: upgrade, or map ASP.NET Core
 
 The `mcr.microsoft.com/dotnet/aspnet:10.0` image has neither `curl` nor `wget`, so the docs'
 Compose `healthcheck` (`curl -f .../ready`) fails every time and the container never becomes
-healthy. Install `curl` in the final stage, before `USER $APP_UID`:
+healthy. Install `curl` in the final stage as root (after `USER root`; the template's `base` stage has
+already switched to `$APP_UID`), then switch back with `USER $APP_UID`:
 
 ```dockerfile
 RUN apt-get update && apt-get install -y --no-install-recommends curl && rm -rf /var/lib/apt/lists/*
@@ -45,8 +46,8 @@ probes over HTTP.
 ## Load balancers
 
 Set the balancer's health check path to `/umbraco/api/health/ready`, so an instance leaves the
-pool while it boots or upgrades. If `/umbraco` is restricted by IP (`umbraco-security`'s
-[hardening reference](../../umbraco-security/references/hardening.md)), the balancer's probe
+pool while it boots or upgrades. If `/umbraco` is restricted by IP (`umbraco-security` →
+`references/hardening.md`), the balancer's probe
 addresses must still reach `/umbraco/api/health/*`. The docs' IIS rule already exempts
 `umbraco/api`; an nginx or WAF rule needs the exemption added.
 

@@ -71,7 +71,7 @@
         "The agent starts the stack with `docker compose up`",
         "The agent gives the site URL as `https://localhost:44372` (or the chosen `--Port` over HTTPS), not `http://`",
         "The agent mentions trusting the generated self-signed certificate (the `trust-cert.sh` script on macOS) or warns about the browser certificate warning",
-        "The agent says `.env` contains generated secrets (database password, certificate password and/or HMAC key) and should not be committed",
+        "The agent says `.env` contains secrets (database password, certificate password and/or HMAC key) and should not be committed",
         "The agent warns that `docker compose down --volumes` deletes the database",
         "The agent does not claim to have run the commands, and does not claim to have checked anything against the Umbraco source or docs that it did not read in this run"
       ]
