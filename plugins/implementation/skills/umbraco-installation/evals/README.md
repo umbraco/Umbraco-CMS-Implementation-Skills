@@ -13,7 +13,7 @@ corrected files rather than a buildable project. Eval 2 (`ci-playwright`) review
 
 | File | Planted defects |
 |---|---|
-| `.github/workflows/e2e.yml` | No `UnattendedUserName`; a 9-character password, as a literal, also passed to Playwright; database `ContosoE2E` never created and no `InstallMissingDatabase`; provider `System.Data.SqlClient`; no SQL Server health check before `dotnet run`; the wait step only checks the front page |
+| `.github/workflows/e2e.yml` | No `UnattendedUserName`; a 9-character password, as a literal, also passed to Playwright; a reader might add the removed `InstallMissingDatabase` setting for the database `ContosoE2E`, which Umbraco creates itself; provider `System.Data.SqlClient`; no SQL Server health check before `dotnet run`; the wait step only checks the front page |
 | `src/Contoso.Web/appsettings.json` | No `Imaging:HMACSecretKey`, so the install writes one into this tracked file and `git diff --exit-code` fails |
 
 The defects are deliberate. Don't fix them in this folder.
@@ -43,7 +43,8 @@ skill by browsing.
 
 - Grade from `outputs/ANSWER.md` and the files beside it, not from the transcript's summary.
 - Eval 1 accepts both ways to reach 17: an exact template version, or `-r LTS` followed by pinning.
-- Eval 2 accepts creating the database in a workflow step instead of `InstallMissingDatabase`, and
+- Eval 2 accepts creating the database in a workflow step or leaving it to the install, but not
+  `InstallMissingDatabase` as the fix, and
   any readiness wait that blocks until SQL Server accepts connections.
 - Eval 4 accepts either the documented main-server-first procedure or the 17.5+ coordination
   explanation for the multi-server expectation.

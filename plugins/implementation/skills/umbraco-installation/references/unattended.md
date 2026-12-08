@@ -20,8 +20,6 @@ the project first with [new-project.md](new-project.md).
 
 - **Unattended install**: [Unattended installs](https://docs.umbraco.com/umbraco-cms/17.latest/get-started/installation/unattended-install.md)
 - **Every setting**: [Unattended settings](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/configuration/unattendedsettings.md)
-- **Creating the SQL Server database**: `InstallMissingDatabase` in
-  [Global settings](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/configuration/globalsettings.md)
 - **Upgrades**: [Upgrade unattended](https://docs.umbraco.com/umbraco-cms/17.latest/get-started/upgrading-and-migrating/upgrade-unattended.md)
 
 ## When an unattended install runs
@@ -33,7 +31,7 @@ without an error of its own when one doesn't:
 |---|---|
 | `Umbraco:CMS:Unattended:InstallUnattended` is `true` | Nothing happens; the wizard runs as usual |
 | `ConnectionStrings:umbracoDbDSN` (and `umbracoDbDSN_ProviderName`, `Microsoft.Data.Sqlite` for SQLite) is set | Nothing happens |
-| The database exists or can be created. SQLite and LocalDB files are created automatically. A missing SQL Server database is created only when `Umbraco:CMS:Global:InstallMissingDatabase` is `true` and the login has `CREATE DATABASE` permission | The install can't start |
+| The database exists or can be created. SQLite and LocalDB files are created automatically, and so is a missing SQL Server database, as long as SQL Server is reachable and the login has `CREATE DATABASE` permission. Azure SQL databases are never created | The install can't start; if SQL Server itself isn't up yet, creating the database throws and the boot fails |
 | Umbraco can connect: it tries 5 times, one second apart | It stops trying without installing |
 | The database has no Umbraco tables | Skipped. The install runs **once**; editing the settings afterwards changes nothing |
 
@@ -80,7 +78,8 @@ developer's fresh clone installs itself into its own SQLite file.
 ## CI, tests and containers
 
 - Supply everything through environment variables or secrets: connection string, provider name,
-  `InstallUnattended`, the three user settings and, for SQL Server, `InstallMissingDatabase`.
+  `InstallUnattended` and the three user settings. Nothing else is needed to create a SQL Server
+  database: the install does that itself (see the table above).
 - Start from an empty database every run, or the install is skipped and the old data stays.
 - Wait for the database to accept connections (a health check on the SQL Server container, or a
   retry loop) before starting Umbraco: the installer gives up after about 5 seconds.
@@ -127,6 +126,7 @@ its runner's environment file only reaches *later* steps, not one started in the
 |---|---|---|
 | `"umbracoDbDSN_ProviderName": "System.Data.SqlClient"` (Unattended installs page) | The 17 template and its option default use `Microsoft.Data.SqlClient` | `Microsoft.Data.SqlClient` |
 | `dotnet new umbraco ... --version 10.0.0` | The 17 template has no `--version` option; the command fails with exit code 127 | `-r Latest` or `-r LTS`, or an exact template version: see [new-project.md](new-project.md#which-umbraco-you-get) |
+| `InstallMissingDatabase` (Global settings page) | Removed in Umbraco 16: setting it does nothing. A missing SQL Server database is created whatever its value | Nothing: see [When an unattended install runs](#when-an-unattended-install-runs) |
 | `.ConfigureAppConfiguration(config => config.AddJsonFile("appsettings.Local.json", ...))` | The pre-`WebApplication` host builder; doesn't fit 17's `Program.cs` | Nothing to add: the 17 template already loads it; see [From the template](#from-the-template) |
 
 ## Done
