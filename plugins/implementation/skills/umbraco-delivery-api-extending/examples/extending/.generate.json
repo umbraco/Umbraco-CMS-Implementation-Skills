@@ -1,0 +1,22 @@
+{
+  "_comment": "How scripts/generate-examples.mjs builds this example from the skill's assets/. host = clean: every asset registers into DI by type scanning, and the fixture needs Clean's content (article items with an `author` content picker and an `articleDate`). Index field names are prefixed so they cannot clash with Umbraco's own. The filter and sort only act on queries that name them, the endpoint has its own route, and no Clean property uses the converter's editor alias, so the shared host behaves as before. No requires: the articles sit below the root; the fixture asserts them instead.",
+  "host": "clean",
+  "namespace": "Umbraco.Skills.Examples.DeliveryApiExtending",
+  "placeholders": {
+    "<FilterName>": "author",
+    "<FilterFieldName>": "skillsAuthorIds",
+    "<PickerPropertyAlias>": "author",
+    "<SortName>": "articleDate",
+    "<SortFieldName>": "skillsArticleDate",
+    "<DatePropertyAlias>": "articleDate",
+    "<RoutePrefix>": "skills-example",
+    "<SwaggerGroup>": "Skills example",
+    "<PropertyEditorAlias>": "Skills.Example.KeyPicker"
+  },
+  "assets": [
+    "AuthorFilter.cs",
+    "ArticleDateSort.cs",
+    "LegacyIdContentApiController.cs",
+    "KeyPickerValueConverter.cs"
+  ]
+}
