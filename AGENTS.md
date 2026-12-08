@@ -71,6 +71,7 @@ Folder to Workspace", Codex multi-root, etc.).
 | [`umbraco-design-fundamentals`](plugins/implementation/skills/umbraco-design-fundamentals/SKILL.md) | `implementation` | The look of a server-rendered Umbraco 17 site: CSS/JS in wwwroot, rendering content (typed values, fallbacks, child pages) and media (images, crops, resizing, video) in Razor, and a guided path for... |
 | [`umbraco-dictionary-items`](plugins/implementation/skills/umbraco-dictionary-items/SKILL.md) | `implementation` | Render translatable labels and static text in Umbraco 17+ Razor templates with dictionary items - the per-language strings editors manage in the backoffice Translation section. Use whenever the use... |
 | [`umbraco-health-check`](plugins/implementation/skills/umbraco-health-check/SKILL.md) | `implementation` | Create and localize custom Umbraco 17 Health Checks for backend C# and Razor frontend experiences, including multilingual Dictionary items and safe fallback handling. Use this skill when the user a... |
+| [`umbraco-installation`](plugins/implementation/skills/umbraco-installation/SKILL.md) | `implementation` | Install Umbraco 17+ and create a new project: requirements, the Umbraco.Templates `dotnet new umbraco` template and its options, choosing Latest or LTS, Visual Studio, VS Code, Rider, macOS and Lin... |
 | [`umbraco-multilingual`](plugins/implementation/skills/umbraco-multilingual/SKILL.md) | `implementation` | Set up and debug multilingual Umbraco 17+ Razor sites, where content exists in more than one language (culture). Covers languages and fallback, vary-by-culture Document Types, Culture and Hostnames... |
 | [`umbraco-notifications`](plugins/implementation/skills/umbraco-notifications/SKILL.md) | `implementation` | Run server-side C# when something happens in Umbraco 17+ (content saved, published, unpublished, moved, deleted, media or members changed, the application started), or raise your own notification f... |
 | [`umbraco-nullable-reference-types`](plugins/implementation/skills/umbraco-nullable-reference-types/SKILL.md) | `implementation` | Write and fix Umbraco 17+ C# and Razor code under C# nullable reference types (NRT), which Umbraco has enabled since v10. Covers which Umbraco APIs return null (Value<T>() returning T?, Parent, Get... |
@@ -145,6 +146,10 @@ description; use a `>` block scalar.
 - Skill bodies must not reference agent-specific features (slash commands,
   subagents, named built-in tools). If behaviour genuinely differs per agent,
   write it conditionally ("if your agent supports X… otherwise…").
+- **Name other skills; never link them.** Write the skill's name in backticks (`umbraco-security`),
+  not a `../umbraco-security/...` link: skills can be installed on their own, so a path into another
+  skill's folder can lead nowhere. For one of its reference files, give the path from that skill's
+  root (`umbraco-security` → `references/cors.md`). Links within a skill are fine.
 - Bundled scripts are invoked as plain `node <script> <args>` with no environment
   assumptions beyond the Node standard library, unless the SKILL.md documents
   dependencies explicitly. Node because it is the one runtime a consumer of these
@@ -230,7 +235,7 @@ approval, then apply it through the Umbraco Developer MCP (or a manual backoffic
 verify it. Their `assets/` are markdown templates, not code, so they have no `examples/` project and
 are tier **Documented**: evals grade the guidance, and three Node checks run in CI instead of
 `dotnet test` — `scripts/check-skill-links.mjs` (every relative link and `#anchor` under `plugins/`
-resolves, including links between sibling skills), `scripts/check-skill-frontmatter.mjs`
+resolves), `scripts/check-skill-frontmatter.mjs`
 (frontmatter keys, `name` matches the folder, `description` ≤ 1024 characters, every eval fixture
 exists) and `umbraco-content-requirements-documentation/scripts/lint-requirements.mjs` against that
 skill's `evals/files/golden-requirements/` (must pass) and `evals/files/broken-requirements/` (must
@@ -238,7 +243,8 @@ fail with exactly the rules in its `expected-rules.txt` and `expected-warnings.t
 skill's `evals/files/requirements/` is pinned the same way). `umbraco-content-model-conventions`
 holds the rules, `umbraco-content-requirements-documentation` holds the format, the six-step change
 workflow (`references/change-workflow.md`) and the apply and verify steps; the other
-content-modelling skills link into those two rather than copying them.
+content-modelling skills name those two (and, for one of their files, its path from that skill's
+root) rather than copying them.
 
 Implementation skills are also checked by `node scripts/check-skill-docs.mjs`: each links the Umbraco
 docs it's built on at least once, and a reference over 100 lines opens with a `## Contents` index. It

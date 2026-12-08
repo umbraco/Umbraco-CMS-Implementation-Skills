@@ -5,16 +5,12 @@ description: >
   and audit a skill so it matches the house conventions. Use this whenever the user wants to start
   or build a new skill for the Umbraco marketplace, e.g. "make a new skill for X", "how should I
   structure this skill", "turn these docs into a skill", "scaffold a skill", or "get this skill
-  ready to ship". Ends with a self-audit checklist, then hands off to `umbraco-skill-evaluator`
-  for the eval loop — this skill covers authoring, not evaluation.
+  ready to ship". Covers authoring, not evaluation: for the eval loop use `umbraco-skill-evaluator`.
   SKIP: non-skill work, and general skill-building unrelated to this Umbraco marketplace (use the
   generic skill-creator for those).
 ---
 
 # Umbraco Skill Author
-
-A framework, checklist, and guide for building Umbraco skills. Follow it to go from an idea to a
-shippable skill that matches the house conventions, then self-audit before handing off.
 
 The shape of every skill: a **thin** SKILL.md that routes, detail in `references/`, code templates
 in `assets/`, deterministic helpers in `scripts/`, and objective assertions in `evals/evals.json`.
@@ -24,15 +20,15 @@ is the current reference skill. When in doubt, open it and copy its shape.
 
 ## How to use this
 
-1. **Build** — walk [`references/authoring-steps.md`](references/authoring-steps.md): scope →
-   scaffold → SKILL.md → references → assets → evals. Copy-paste skeletons are in
-   [`templates/skill-template.md`](templates/skill-template.md).
-2. **Prove it runs** — if the skill ships `assets/*.cs`, add it to the `dotnet test` gate:
-   [`references/runtime-validation.md`](references/runtime-validation.md).
+1. **Build** — walk [`references/authoring-steps.md`](references/authoring-steps.md).
+   Copy-paste skeletons are in [`templates/skill-template.md`](templates/skill-template.md).
+2. **Prove it runs** — unless the skill ships no code (no `assets/`, or markdown only), add it to the
+   `dotnet test` gate: [`references/runtime-validation.md`](references/runtime-validation.md).
 3. **Audit** — before shipping, self-check against
    [`references/conformance-checklist.md`](references/conformance-checklist.md).
 4. **Hand off** — pass the finished skill to `umbraco-skill-evaluator` to run with-skill vs.
    baseline and prove it earns its keep, then iterate from the results.
+5. **Ship** — [Step 9](references/authoring-steps.md#step-9--ship) of authoring-steps.
 
 Steps 2 and 4 answer different questions and neither covers for the other: the gate proves the code
 **compiles and serves**, the evals grade whether Claude **writes** it. A skill can pass one and fail
@@ -53,16 +49,21 @@ the other.
   ambiguous at runtime). When a build or the gate disproves one, record it in the reference's
   *Docs corrections* table and ship the working version in `assets/`. Never forward a snippet
   you haven't checked.
-- **`.md` doc links.** Fetch-me doc links point at the `.md` page (e.g. `.../composing.md`), or link
+- **`.md` doc links.** Fetch-me doc links point at the `.md` page (e.g. `.../composing.md`), or name
   a sibling skill instead of raw docs — the `.md` endpoint is what the agent can actually fetch as
-  source, and a sibling-skill link keeps discovery progressive (lazy-loading) rather than dumping
-  everything up front.
+  source, and pointing at a sibling skill keeps discovery progressive (lazy-loading) rather than
+  dumping everything up front.
+- **Name other skills; never link them.** Write the name in backticks (`umbraco-security`), not a
+  `../umbraco-security/...` link. To send the agent to one of that skill's reference files, give
+  its path from that skill's root: `umbraco-security` → `references/cors.md`. Skills are installed on their own, in whatever folder the user's
+  agent uses, so a path into another skill's folder can lead nowhere; the agent finds a skill by its
+  name. Links within the skill are fine.
 - **Don't duplicate.** A doc link in a reference file isn't repeated in SKILL.md — a fact stated in
   two places drifts out of sync, and the copy the agent reads is then a coin toss.
 - **Prefer a script over prose for deterministic work.** If a step is a fixed, repeatable operation
   (scaffolding, validation, a lint check), bundle it in `scripts/` and point at it, rather than
   asking the agent to re-derive it every run. This is also what lets the conformance checklist be
   enforced by a deterministic CI check on the PR, not just a self-audit.
-- **Build honesty.** Never claim a verified build you didn't run.
+- **Build honesty.** Never claim a verified build, or a check against the source or docs, that you didn't run.
 - **Right place.** content-modelling → `plugins/content-modelling/skills/`; build-out/delivery →
   `plugins/implementation/skills/`; authoring tooling → `.claude/skills/`.
