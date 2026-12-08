@@ -40,9 +40,10 @@ What each mode needs on 17:
 - **`InMemoryAuto`** needs the `Umbraco.Cms.DevelopmentMode.Backoffice` package, `Runtime:Mode` left
   at `BackofficeDevelopment` (the default), and `RazorCompileOnBuild` and `RazorCompileOnPublish`
   set to `false` in the `.csproj`. `dotnet new umbraco` writes all three. Without the package the
-  site fails at startup with a `BootFailedException`; in `Development` or `Production` runtime mode
-  a validator rejects the mode. C# outside a view can't name an `InMemoryAuto` model: it doesn't
-  exist at build time.
+  site fails at startup with a `BootFailedException`. The package registers nothing in any other
+  runtime mode, so `Development` or `Production` fails with the same exception even when the
+  package is installed. C# outside a view can't name an `InMemoryAuto` model: it doesn't exist at
+  build time.
 - **`SourceCodeAuto` / `SourceCodeManual`** need nothing extra. The generated files are ordinary C#
   in the web project, so a change to a document type needs a rebuild and restart before the new
   model is used.
@@ -156,8 +157,7 @@ type.
 
 | Symptom | Cause | Fix |
 |---|---|---|
-| `BootFailedException`: *InMemoryAuto requires the Umbraco.Cms.DevelopmentMode.Backoffice package* | `InMemoryAuto`, perhaps by default with no `ModelsMode` set, without the package ([what it needs](#choose-a-mode)) | Add the package, or switch mode |
-| *ModelsBuilder mode cannot be set to InMemoryAuto in development mode* | `Runtime:Mode` is `Development` ([what it needs](#choose-a-mode)) | Use `SourceCodeAuto` |
+| `BootFailedException`: *InMemoryAuto requires the Umbraco.Cms.DevelopmentMode.Backoffice package* | `InMemoryAuto`, perhaps by default with no `ModelsMode` set, without the package or with `Runtime:Mode` other than `BackofficeDevelopment` ([what it needs](#choose-a-mode)) | Add the package and keep `BackofficeDevelopment`, or switch to a source code mode |
 | *ModelsBuilder mode needs to be set to Nothing in production mode* | `Runtime:Mode` is `Production` ([what it needs](#choose-a-mode)) | `Nothing`, with committed models ([`umbraco-configuration`](../../umbraco-configuration/SKILL.md)) |
 | CS0246 for a model in a controller or service | `InMemoryAuto`: the model exists only at runtime | [Switch to source code models](#switch-to-source-code-models) |
 | `dotnet build -p:RazorCompileOnBuild=true` fails with CS0246 in views | Same cause; expected under `InMemoryAuto` | Verify as [`umbraco-templating`](../../umbraco-templating/SKILL.md) describes; don't change the mode only to make that build pass |
@@ -171,7 +171,7 @@ type.
 
 | Docs say | Problem | Do instead |
 |---|---|---|
-| Builder modes: `InMemoryAuto` needs nothing extra | Startup fails without a separate package on 17 ([what it needs](#choose-a-mode)) | Keep the package while using `InMemoryAuto` |
+| Builder modes: `InMemoryAuto` described with no mention of a package | Startup fails without a separate package on 17 ([what it needs](#choose-a-mode)) | Keep the package while using `InMemoryAuto` |
 | Settings page: `ModelsDirectory` `~/../My.Website.Data/Models/` | Throws *Invalid models directory* on its own | Also set `AcceptUnsafeModelsDirectory: true` |
 | Understand and extend: `TextPage.GetModelContentType()` and `GetModelPropertyType(x => x.Header)` | CS7036: both take an `IPublishedContentTypeCache` first | Inject `IPublishedContentTypeCache` and pass it |
 | Understand and extend: `that.GetPropertyValue<string>("author")` | CS0117: no such method since Umbraco 8 | Use the generated property, or `Value<string>("author")` |
