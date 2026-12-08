@@ -53,9 +53,9 @@ the other.
   a sibling skill instead of raw docs — the `.md` endpoint is what the agent can actually fetch as
   source, and pointing at a sibling skill keeps discovery progressive (lazy-loading) rather than
   dumping everything up front.
-- **Name other skills; never link them.** Write the name in backticks (`umbraco-security`, or
-  "`references/cors.md` in the `umbraco-security` skill" for one of its files), not a
-  `../umbraco-security/...` link. Skills are installed on their own, in whatever folder the user's
+- **Name other skills; never link them.** Write the name in backticks (`umbraco-security`), not a
+  `../umbraco-security/...` link. To send the agent to one of that skill's reference files, give
+  its path from that skill's root: `umbraco-security` → `references/cors.md`. Skills are installed on their own, in whatever folder the user's
   agent uses, so a path into another skill's folder can lead nowhere; the agent finds a skill by its
   name. Links within the skill are fine.
 - **Don't duplicate.** A doc link in a reference file isn't repeated in SKILL.md — a fact stated in

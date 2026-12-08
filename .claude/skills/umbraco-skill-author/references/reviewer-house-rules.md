@@ -9,8 +9,8 @@ requires (see Step 8 of [authoring-steps.md](authoring-steps.md#step-8--audit-an
 ```text
 House rules of this repository override generic advice; do not report findings that would break
 them (AGENTS.md has the full rules):
-- Required in SKILL.md: frontmatter with only name + description (description at most 1024
-  characters, with "Use this whenever" trigger phrases and SKIP lines); a routing table to
+- Required in SKILL.md: frontmatter with name + description, and no keys beyond license,
+  allowed-tools and metadata (description at most 1024 characters, with "Use this whenever" trigger phrases and SKIP lines); a routing table to
   references/assets; the bold line telling the agent to open the reference and start from its asset,
   which names traps on purpose; "## Version compatibility"; a best-practices section; "## Validation"
   stating the coverage tier.

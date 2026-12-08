@@ -8,7 +8,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
   `.claude/skills/` for authoring tooling
 - [ ] `name` in frontmatter matches the folder name exactly
 - [ ] Not a router with only one or two children: that is one skill whose references split the topic
-- [ ] Every topic of the card that another skill already owns is a SKIP line and a link, not new content
+- [ ] Every topic of the card that another skill already owns is a SKIP line naming that skill, not new content
 
 **Description (triggering)**
 - [ ] `description` has concrete **trigger phrases** (real user wordings, not just "use for X")
@@ -39,7 +39,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 - [ ] One file per approach, each with "when to choose" + cross-link to the alternative; or, in a
   single-approach skill, one file per task from the task skeleton
 - [ ] All fetch-me doc links use the `.md` version (or name a sibling skill instead of raw docs)
-- [ ] Other skills are named in backticks, never linked by a `../` path into their folder
+- [ ] Other skills are named in backticks, never linked by a `../` path into their folder; a reference
+  file in another skill is given by its path from that skill's root (`umbraco-security` → `references/cors.md`)
 - [ ] Says "fetch the docs first" wherever the code isn't verbatim in `assets/`
 - [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table, and each
   snippet the skill relies on was compiled against the pinned version
