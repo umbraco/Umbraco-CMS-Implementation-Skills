@@ -34,7 +34,7 @@ Each run is told:
 Give the with-skill run a **snapshot** of the skill holding only `SKILL.md` and `references/`, not
 the skill folder itself. Put snapshots of `umbraco-common-pitfalls`, `umbraco-services`,
 `umbraco-design-fundamentals`, `umbraco-templating` and `umbraco-configuration` (their `SKILL.md`
-and `references/`) beside it, under the same parent folder, so the `../<skill>/` links resolve.
+and `references/`) beside it, under the same parent folder, so the skills this one names can be read.
 Tell the baseline run not to read the repository (`plugins/`, `.claude/`, `AGENTS.md`), or it finds
 the skill by browsing.
 

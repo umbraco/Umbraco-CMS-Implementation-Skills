@@ -44,7 +44,7 @@ removes: the [obsolete traversal properties](references/querying-content.md#trav
 - **Query by type, not by alias string.** `Children<BlogPost>()` and `BlogPost.ModelTypeAlias`
   break the build when a document type is renamed; `"blogPost"` fails silently at runtime.
 - **Read the published cache.** Rendering and listing never go through `IContentService`; which
-  cache API to use outside a request is [`umbraco-services`](../umbraco-services/SKILL.md)'s job.
+  cache API to use outside a request is `umbraco-services`'s job.
 
 ## Validation
 

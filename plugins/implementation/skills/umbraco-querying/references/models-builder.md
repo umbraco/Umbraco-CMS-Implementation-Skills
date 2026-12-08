@@ -49,7 +49,7 @@ What each mode needs on 17:
   model is used.
 - **`Nothing`** is required when `Runtime:Mode` is `Production`, and the site then runs on the
   generated files that are in source control. The rest of the production profile is
-  [`umbraco-configuration`](../../umbraco-configuration/SKILL.md)'s job.
+  `umbraco-configuration`'s job.
 
 The usual split, and what `dotnet new umbraco --development-mode IDEDevelopment` writes, is
 `Nothing` in `appsettings.json` and `SourceCodeAuto` in `appsettings.Development.json`, with the
@@ -121,7 +121,7 @@ public partial class BlogPost
   are always built through the generated constructor, and a clash breaks the next generation.
 - Compute from the model's own values. Navigation, a "home page" property, service calls and
   related content belong in a controller, view component or service
-  ([why](../../umbraco-common-pitfalls/references/models-builder-misuse.md)).
+  (why: `umbraco-common-pitfalls` → `references/models-builder-misuse.md`).
 - Never hold another content item in a field. A model instance can be cached and shared across
   requests, so a field holding, say, the home page keeps serving the old version after the home
   page is republished.
@@ -158,9 +158,9 @@ type.
 | Symptom | Cause | Fix |
 |---|---|---|
 | `BootFailedException`: *InMemoryAuto requires the Umbraco.Cms.DevelopmentMode.Backoffice package* | `InMemoryAuto`, perhaps by default with no `ModelsMode` set, without the package or with `Runtime:Mode` other than `BackofficeDevelopment` ([what it needs](#choose-a-mode)) | Add the package and keep `BackofficeDevelopment`, or switch to a source code mode |
-| *ModelsBuilder mode needs to be set to Nothing in production mode* | `Runtime:Mode` is `Production` ([what it needs](#choose-a-mode)) | `Nothing`, with committed models ([`umbraco-configuration`](../../umbraco-configuration/SKILL.md)) |
+| *ModelsBuilder mode needs to be set to Nothing in production mode* | `Runtime:Mode` is `Production` ([what it needs](#choose-a-mode)) | `Nothing`, with committed models (`umbraco-configuration`) |
 | CS0246 for a model in a controller or service | `InMemoryAuto`: the model exists only at runtime | [Switch to source code models](#switch-to-source-code-models) |
-| `dotnet build -p:RazorCompileOnBuild=true` fails with CS0246 in views | Same cause; expected under `InMemoryAuto` | Verify as [`umbraco-templating`](../../umbraco-templating/SKILL.md) describes; don't change the mode only to make that build pass |
+| `dotnet build -p:RazorCompileOnBuild=true` fails with CS0246 in views | Same cause; expected under `InMemoryAuto` | Verify as `umbraco-templating` describes; don't change the mode only to make that build pass |
 | Switched to `SourceCodeAuto`, `umbraco/models` stays empty | It doesn't generate at startup | Generate once ([step 3](#switch-to-source-code-models)) |
 | *Invalid models directory* `ConfigurationException` | `ModelsDirectory` outside the web root | `AcceptUnsafeModelsDirectory: true`, in the development settings only ([Models in a class library](#models-in-a-class-library)) |
 | A property added in a partial class disappeared | The file was named `*.generated.cs` in the models directory | Rename it and move it out ([Extend a model](#extend-a-model)) |

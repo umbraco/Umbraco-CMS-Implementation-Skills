@@ -3,7 +3,7 @@
 Read content from the published cache during a request: one item by key or UDI, the items around
 it in the tree, items with a tag, or a basic text search. The typed models these queries return
 come from [models-builder.md](models-builder.md). Rendering a page's own property values and
-fallbacks is [`umbraco-design-fundamentals`](../../umbraco-design-fundamentals/references/rendering-content.md).
+fallbacks is `umbraco-design-fundamentals` → `references/rendering-content.md`.
 
 ## Contents
 
@@ -32,11 +32,11 @@ fallbacks is [`umbraco-design-fundamentals`](../../umbraco-design-fundamentals/r
 |---|---|
 | A Razor view or partial | `Model` and its traversal methods, `@Umbraco` (`UmbracoHelper`) for content by key, `@inject ITagQuery` |
 | A controller, view component or scoped service, during a request | Inject `IPublishedContentQuery`, `UmbracoHelper` or `ITagQuery`, all scoped |
-| A singleton, hosted service, scheduled job or notification handler | None of the above: follow [`umbraco-services`](../../umbraco-services/references/using-built-in-services.md) |
+| A singleton, hosted service, scheduled job or notification handler | None of the above: follow `umbraco-services` → `references/using-built-in-services.md` |
 | Code that only needs the tree's shape (keys of children, root keys) | `IDocumentNavigationQueryService`, via the same `umbraco-services` reference |
 
 Where a view's logic grows beyond a few lines, move it to a view component or controller
-([`umbraco-templating`](../../umbraco-templating/SKILL.md)).
+(`umbraco-templating`).
 
 ## Get one item
 
@@ -77,7 +77,7 @@ Use the extension methods in `Umbraco.Extensions` (imported by the template's `_
   culture.
 - **Size.** Query the smallest part of the tree that answers the question: `Children()` of a known
   parent, not `Descendants()` from the root, which walks every node below it
-  ([why](../../umbraco-common-pitfalls/references/descendantsorself-large-trees.md)). For a
+  (why: `umbraco-common-pitfalls` → `references/descendantsorself-large-trees.md`). For a
   site-wide listing, use an Examine search.
 - **In a class library** without `Umbraco.Cms.Web.Common`, the parameterless overloads aren't
   there; inject `IDocumentNavigationQueryService` and `IPublishedContentStatusFilteringService` and
