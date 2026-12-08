@@ -43,6 +43,8 @@ Do these in development first, while the site still boots without them:
   Generate models**) and commit them. The template adds the `Umbraco.Cms.DevelopmentMode.Backoffice`
   package only for `InMemoryAuto`; it registers nothing outside `BackofficeDevelopment` mode, so it
   can stay for local backoffice work or be removed once no environment uses `InMemoryAuto`.
+  The full switch, including generating the first models, is in `umbraco-querying`'s
+  [models-builder.md](../../umbraco-querying/references/models-builder.md#switch-to-source-code-models).
 - Then, in the `.csproj`, remove `<RazorCompileOnBuild>false</RazorCompileOnBuild>` and
   `<RazorCompileOnPublish>false</RazorCompileOnPublish>` so views compile into the assembly, and
   fix any compilation errors that exposes. Skipping this is what turns every page into a 404 once

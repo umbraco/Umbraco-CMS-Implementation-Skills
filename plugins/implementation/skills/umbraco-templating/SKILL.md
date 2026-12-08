@@ -11,7 +11,7 @@ description: >
   snippet (`IHtmlString`, `Html.Partial`, `Members.`), or a page 404s after adding a template.
   SKIP: headless / Content Delivery API front-ends; backoffice extensions and Management API
   controllers; custom routes outside the content tree or `IContentFinder`; ModelsBuilder
-  configuration; member login/registration; non-Umbraco projects or Umbraco < 17.
+  (umbraco-querying); member login/registration; non-Umbraco projects or Umbraco < 17.
 ---
 
 # Templating
