@@ -49,6 +49,7 @@ workflow; the others link into them.
 | `umbraco-configuration` | Tested `appsettings` profiles for production single server, load balanced and Azure App Service |
 | `umbraco-oembed-providers` | Embed (oEmbed) providers in C#: new oEmbed hosts, hosts without oEmbed, replacing a built-in (e.g. youtube-nocookie), registration order |
 | `umbraco-services` | Published cache vs management services, reading content with no request (jobs, notification handlers), custom services and their lifetimes |
+| `umbraco-querying` | Models Builder modes, generating and extending models, and querying published content: traversal, typed queries, tags and UDIs |
 | `umbraco-security-headers` | A Content Security Policy using Umbraco's nonce, with separate backoffice and site policies, plus the other security headers |
 | `umbraco-notifications` | Runs server-side code when Umbraco saves, publishes or deletes content, or raises your own notification, with runtime-tested handlers |
 | `umbraco-security-2fa` | Authenticator-app two-factor authentication for backoffice users and website members, with runtime-tested code |
@@ -57,6 +58,7 @@ workflow; the others link into them.
 | `umbraco-design-fundamentals` | Stylesheets and scripts in `wwwroot`, rendering content and media in Razor, and a guided path for a whole design |
 | `umbraco-security` | Entry point for securing a site: HTTPS behind proxies, CORS for headless front ends, user and member login rules, authorization, production hardening; routes CSP, SSO and 2FA to their own skills |
 | `umbraco-hosting` | Hosting on IIS (Hosting Bundle, app pool, permissions, `web.config`) or in Docker (Compose locally, production images, volumes), plus liveness and readiness health probes |
+| `umbraco-installation` | Creates a new project on the version you meant (LTS or latest, pinned), installs it unattended for CI, containers and fresh clones, runs unattended upgrades, and tries nightly builds |
 
 ## Quick Start
 

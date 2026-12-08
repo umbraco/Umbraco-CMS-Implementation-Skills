@@ -21,7 +21,9 @@ and where templates live, see the sibling skill `umbraco-templating`.
     on Umbraco 17 (the view extension doesn't pass it on), so when you need a default value use
     `Model.Value("pageTitle", fallback: ..., defaultValue: ...)` instead.
 - **Querying:** `Model.Children()`, `Ancestors()`, `Descendants()`, plus `Url()` / `Name()` for links.
-  Avoid `Descendants()` over large trees on every request.
+  Avoid `Descendants()` over large trees on every request. Typed queries, tags, content by key or
+  UDI, and Models Builder setup are the
+  [`umbraco-querying`](../../umbraco-querying/references/querying-content.md) skill.
 - **Rich, editor-composed layouts** use Block List or Block Grid.
 
 ## Steps
