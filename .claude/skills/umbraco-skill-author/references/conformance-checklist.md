@@ -38,7 +38,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
 **references/**
 - [ ] One file per approach, each with "when to choose" + cross-link to the alternative; or, in a
   single-approach skill, one file per task from the task skeleton
-- [ ] All fetch-me doc links use the `.md` version (or link a sibling skill instead of raw docs)
+- [ ] All fetch-me doc links use the `.md` version (or name a sibling skill instead of raw docs)
+- [ ] Other skills are named in backticks, never linked by a `../` path into their folder
 - [ ] Says "fetch the docs first" wherever the code isn't verbatim in `assets/`
 - [ ] Every docs snippet a build or the gate disproved is in a *Docs corrections* table, and each
   snippet the skill relies on was compiled against the pinned version
@@ -76,8 +77,8 @@ fix anything that fails. A skill is ready only when every applicable item passes
   and takes effect: a config or env fix reaches the process that reads it, not only the file
 - [ ] Fixture files ship with `evals/README.md` (planted defects, isolation, grading notes), and every
   defect expectation fails on the unfixed fixture
-- [ ] The isolation snapshot includes every sibling skill the references link to, with any `assets/`
-  those references point at
+- [ ] The isolation snapshot includes every sibling skill the references name, with any `assets/`
+  those skills' references point at
 
 **Approaches**
 - [ ] **At most two approaches per skill**, an *approach* being a competing implementation of the
@@ -149,8 +150,7 @@ fix anything that fails. A skill is ready only when every applicable item passes
 
 **Before shipping**
 - [ ] `node scripts/validate-skills.mjs --check-index` passes (run `--write-index` first)
-- [ ] `node scripts/check-skill-links.mjs` passes — every relative link, including links into a
-  sibling skill, resolves, and every `#anchor` names a heading
+- [ ] `node scripts/check-skill-links.mjs` passes — every relative link resolves, and every `#anchor` names a heading
 - [ ] `node scripts/check-skill-frontmatter.mjs` passes — `name` matches the folder, only `name` and
   `description` keys, description at most 1024 characters (the Agent Skills limit; Claude Code allows
   1536), and every file an eval names exists

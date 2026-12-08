@@ -92,7 +92,7 @@ for it. Naming the settings fixed it.
   builds) gets one reference per **task** instead, from the task skeleton in
   [`skill-template.md`](../templates/skill-template.md). Each `## Contents` entry says when to read
   that section ("read when the wizard still appears").
-- List the documented **building blocks** with `.md` doc links (or links to sibling skills). Fetch
+- List the documented **building blocks** with `.md` doc links (or a sibling skill, by name). Fetch
   each one at `17.latest`: a page can 404 there while its unversioned URL still serves
   (`lock-access-to-umbraco-folder`).
 - Explain each trap in one place and link to it from everywhere else. A review of `umbraco-hosting`
@@ -162,8 +162,8 @@ for it. Naming the settings fixed it.
   the key is present. Seen: a CI step that writes an env var to `$GITHUB_ENV` and boots the app in
   the same step. `$GITHUB_ENV` applies only to later steps, so that boot never saw it.
 - Fixture files with planted defects need an `evals/README.md`: the defects per file, "don't fix
-  them here", how to isolate the runs (snapshot the skill *and* the sibling skills it links, so its
-  `../` links resolve, including any sibling `assets/` those references point at: an
+  them here", how to isolate the runs (snapshot the skill *and* the sibling skills it names,
+  including any sibling `assets/` their references point at: an
   `umbraco-querying` run found `umbraco-configuration`'s `production.json` missing) and grading
   notes. `umbraco-installation` and `umbraco-hosting` are worked
   examples. Check every defect expectation fails on the unfixed fixture: `umbraco-hosting`'s first
@@ -252,7 +252,7 @@ List which claims you checked, and how, in the PR body, not in the skill (see *P
 
 - From the repo root, run `node scripts/validate-skills.mjs` (frontmatter, spec compliance),
   `node scripts/generate-examples.mjs --lint` (placeholders), `node scripts/check-skill-links.mjs`
-  (links and anchors, including into a sibling skill), `node scripts/check-skill-frontmatter.mjs`
+  (links and anchors), `node scripts/check-skill-frontmatter.mjs`
   (description length, eval file references) and, for an implementation skill,
   `node scripts/check-skill-docs.mjs` (a docs link, and `## Contents` on references over 100 lines).
 - Self-audit against the [conformance checklist](conformance-checklist.md).

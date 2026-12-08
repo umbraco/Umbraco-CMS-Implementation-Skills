@@ -49,10 +49,15 @@ the other.
   ambiguous at runtime). When a build or the gate disproves one, record it in the reference's
   *Docs corrections* table and ship the working version in `assets/`. Never forward a snippet
   you haven't checked.
-- **`.md` doc links.** Fetch-me doc links point at the `.md` page (e.g. `.../composing.md`), or link
+- **`.md` doc links.** Fetch-me doc links point at the `.md` page (e.g. `.../composing.md`), or name
   a sibling skill instead of raw docs — the `.md` endpoint is what the agent can actually fetch as
-  source, and a sibling-skill link keeps discovery progressive (lazy-loading) rather than dumping
-  everything up front.
+  source, and pointing at a sibling skill keeps discovery progressive (lazy-loading) rather than
+  dumping everything up front.
+- **Name other skills; never link them.** Write the name in backticks (`umbraco-security`, or
+  "`references/cors.md` in the `umbraco-security` skill" for one of its files), not a
+  `../umbraco-security/...` link. Skills are installed on their own, in whatever folder the user's
+  agent uses, so a path into another skill's folder can lead nowhere; the agent finds a skill by its
+  name. Links within the skill are fine.
 - **Don't duplicate.** A doc link in a reference file isn't repeated in SKILL.md — a fact stated in
   two places drifts out of sync, and the copy the agent reads is then a coin toss.
 - **Prefer a script over prose for deterministic work.** If a step is a fixed, repeatable operation
