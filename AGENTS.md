@@ -145,6 +145,10 @@ description; use a `>` block scalar.
 - Skill bodies must not reference agent-specific features (slash commands,
   subagents, named built-in tools). If behaviour genuinely differs per agent,
   write it conditionally ("if your agent supports X… otherwise…").
+- **Name other skills; never link them.** Write the skill's name in backticks (`umbraco-security`),
+  not a `../umbraco-security/...` link: skills can be installed on their own, so a path into another
+  skill's folder can lead nowhere. For one of its reference files, give the path from that skill's
+  root (`umbraco-security` → `references/cors.md`). Links within a skill are fine.
 - Bundled scripts are invoked as plain `node <script> <args>` with no environment
   assumptions beyond the Node standard library, unless the SKILL.md documents
   dependencies explicitly. Node because it is the one runtime a consumer of these
@@ -230,7 +234,7 @@ approval, then apply it through the Umbraco Developer MCP (or a manual backoffic
 verify it. Their `assets/` are markdown templates, not code, so they have no `examples/` project and
 are tier **Documented**: evals grade the guidance, and three Node checks run in CI instead of
 `dotnet test` — `scripts/check-skill-links.mjs` (every relative link and `#anchor` under `plugins/`
-resolves, including links between sibling skills), `scripts/check-skill-frontmatter.mjs`
+resolves), `scripts/check-skill-frontmatter.mjs`
 (frontmatter keys, `name` matches the folder, `description` ≤ 1024 characters, every eval fixture
 exists) and `umbraco-content-requirements-documentation/scripts/lint-requirements.mjs` against that
 skill's `evals/files/golden-requirements/` (must pass) and `evals/files/broken-requirements/` (must
@@ -238,7 +242,8 @@ fail with exactly the rules in its `expected-rules.txt` and `expected-warnings.t
 skill's `evals/files/requirements/` is pinned the same way). `umbraco-content-model-conventions`
 holds the rules, `umbraco-content-requirements-documentation` holds the format, the six-step change
 workflow (`references/change-workflow.md`) and the apply and verify steps; the other
-content-modelling skills link into those two rather than copying them.
+content-modelling skills name those two (and, for one of their files, its path from that skill's
+root) rather than copying them.
 
 Implementation skills are also checked by `node scripts/check-skill-docs.mjs`: each links the Umbraco
 docs it's built on at least once, and a reference over 100 lines opens with a `## Contents` index. It

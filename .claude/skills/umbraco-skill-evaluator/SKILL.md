@@ -214,6 +214,11 @@ Give the grader the run directory's **absolute path** and tell it to write `grad
 exactly. Graders have written it one level up, into the eval folder, where the aggregator doesn't
 look.
 
+Give each grader one run. A grader handed several runs can quote one run's answer as evidence for
+another: in `umbraco-content-delivery-api`'s evals, a baseline was failed on text only the
+with-skill answer contained. Before aggregating, check that each failed expectation's evidence
+quotes the run it grades.
+
 ### Boot the run's project (skills whose evals edit an Umbraco project)
 
 A compile check misses the Umbraco mistakes that only fail at startup: a collection anchor that isn't registered, a strong `[ComposeAfter]` on a disabled composer, a component that throws. When a run leaves an Umbraco web project behind, boot it before grading and save the report beside the run as `boot.txt`:
