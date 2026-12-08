@@ -1,0 +1,39 @@
+# Content and Media Delivery API requests. Opens in Visual Studio, Rider, or VS Code's REST Client.
+# Replace the aliases and paths with the site's own; every request here runs on Umbraco 17.
+# In curl, pass -g (--globoff): curl otherwise treats the [ ] in expand/fields as a URL range.
+
+@host = https://localhost:44300
+@apiKey = set-from-your-secret-store
+
+### One item by path (the route.path the API returns; a trailing slash is optional)
+GET {{host}}/umbraco/delivery/api/v2/content/item/<ListingPath>/
+
+### Children of the listing page, newest first, first page of 10
+GET {{host}}/umbraco/delivery/api/v2/content?fetch=children:/<ListingPath>/&sort=createDate:desc&skip=0&take=10
+
+### Items of one content type, only the properties a card needs
+GET {{host}}/umbraco/delivery/api/v2/content?filter=contentType:<ItemContentTypeAlias>&fields=properties[<TitlePropertyAlias>,<PickerPropertyAlias>]&skip=0&take=10
+
+### Expand a picker so the picked item's properties are included
+GET {{host}}/umbraco/delivery/api/v2/content?filter=contentType:<ItemContentTypeAlias>&expand=properties[<PickerPropertyAlias>]&skip=0&take=10
+
+### Expand a picker and keep one of its properties: fields limits expanded items too
+GET {{host}}/umbraco/delivery/api/v2/content?filter=contentType:<ItemContentTypeAlias>&expand=properties[<PickerPropertyAlias>]&fields=properties[<TitlePropertyAlias>,<PickerPropertyAlias>[properties[<TitlePropertyAlias>]]]&skip=0&take=10
+
+### Date range: created on or after one date and before another
+GET {{host}}/umbraco/delivery/api/v2/content?filter=contentType:<ItemContentTypeAlias>&filter=createDate>:2020-01-01&filter=createDate<2100-01-01&sort=createDate:desc&skip=0&take=10
+
+### Everything except one content type, sorted by name
+GET {{host}}/umbraco/delivery/api/v2/content?filter=contentType:!<ItemContentTypeAlias>&sort=name:asc&skip=0&take=10
+
+### Multi-site: resolve a path under a specific root
+GET {{host}}/umbraco/delivery/api/v2/content/item/<ListingPath>/
+Start-Item: <RootPath>
+
+### Media at the root of the media tree (needs DeliveryApi:Media:Enabled; fetch is required)
+GET {{host}}/umbraco/delivery/api/v2/media?fetch=children:/&skip=0&take=10
+
+### Draft content (needs DeliveryApi:ApiKey configured; send from server-side code only)
+GET {{host}}/umbraco/delivery/api/v2/content/item/<ListingPath>/
+Preview: true
+Api-Key: {{apiKey}}

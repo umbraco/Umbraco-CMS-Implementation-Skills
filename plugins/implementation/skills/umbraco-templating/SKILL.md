@@ -58,6 +58,9 @@ Finish every building block with a build and a request to a page that exercises 
 
 If no runnable project is available, say so rather than claiming it works.
 
+A headless front end reading the Delivery API is the `umbraco-delivery-api-setup` skill, not this
+one.
+
 ## Version compatibility
 
 Targets **Umbraco 17**. The `assets/` compile and render on `Umbraco.Cms` 17.5.3. On Umbraco 18,
