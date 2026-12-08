@@ -9,7 +9,8 @@ description: >
   loop behind Azure Front Door, Cloudflare or a load balancer, enable CORS for a Delivery API or
   SPA, protect the Delivery API key or preview, protect member-only pages, files or endpoints, or
   restrict the backoffice. SKIP: a task that is only a CSP/header, SSO, 2FA or appsettings change
-  (use that skill), non-Umbraco projects, Umbraco below 17, and Umbraco Cloud settings.
+  (use that skill), IIS or Docker hosting and health probes (umbraco-hosting), non-Umbraco
+  projects, Umbraco below 17, and Umbraco Cloud settings.
 ---
 
 # Umbraco Security
@@ -30,6 +31,7 @@ the skill leaves the reader to rediscover them.
 | Production runtime mode and why it won't boot, `UmbracoApplicationUrl`, secrets in environment variables or Key Vault | The [`umbraco-configuration`](../umbraco-configuration/SKILL.md) skill |
 | HTTPS redirection, what `UseHttps` does and doesn't cover, HSTS, TLS terminated by a proxy, load balancer or CDN (forwarded headers, origin lockdown) | [https.md](references/https.md) |
 | A browser app on another origin calling the Delivery API or custom APIs | [cors.md](references/cors.md) |
+| IIS app pool, folder permissions and `web.config`; Docker images, volumes and the non-root user; health probes | The `umbraco-hosting` skill |
 | Member login, member-only pages, files and endpoints, Delivery API keys, preview and member tokens, backoffice permissions and API users | [authorization.md](references/authorization.md) |
 | Auditing or hardening a site before launch | [hardening.md](references/hardening.md): the checklist, which routes each item onward |
 
