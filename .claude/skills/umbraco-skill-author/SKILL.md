@@ -65,5 +65,7 @@ the other.
   asking the agent to re-derive it every run. This is also what lets the conformance checklist be
   enforced by a deterministic CI check on the PR, not just a self-audit.
 - **Build honesty.** Never claim a verified build, or a check against the source or docs, that you didn't run.
-- **Right place.** content-modelling → `plugins/content-modelling/skills/`; build-out/delivery →
-  `plugins/implementation/skills/`; authoring tooling → `.claude/skills/`.
+- **Right place.** build-out/delivery → `plugins/implementation/skills/`; authoring tooling →
+  `.claude/skills/`. Content-modelling skills (document types, element types, data types,
+  compositions) belong in the separate
+  [Umbraco CMS Content Modelling Skills](https://github.com/umbraco/Umbraco-CMS-Content-Modelling-Skills) repo, not here.

@@ -10,7 +10,8 @@ Pin down before writing anything (ask if ambiguous):
   came from a project-board card, read the neighbouring cards too. Their topics become the
   description's **SKIP** lines, so two skills don't compete for the same request. Cards often link
   an old, unversioned docs page; use the `17.latest/…/<page>.md` equivalent.
-- **Which plugin** — `content-modelling` vs `implementation`.
+- **Right repo** — content modelling (document types, element types, data types, compositions)
+  belongs in the separate Umbraco CMS Content Modelling Skills repo, not in `implementation`.
 - **One approach or several?** An official-docs way *and* a custom/code way → plan a decision table
   and one reference file per approach. **Two is the maximum**, a hard rule, not a style preference:
   the runtime gate runs [one host per approach kind](runtime-validation.md#two-hosts-split-by-artefact-type).

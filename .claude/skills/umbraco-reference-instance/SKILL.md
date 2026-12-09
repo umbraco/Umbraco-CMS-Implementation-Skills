@@ -2,7 +2,7 @@
 name: umbraco-reference-instance
 description: >
   Boot the committed reference Umbraco site and prove that a skill's produced code actually
-  runs. Use this whenever you want to run/validate an implementation or content-modelling
+  runs. Use this whenever you want to run/validate an implementation
   skill against a real, running Umbraco instance — e.g. "test the sitemap skill in Umbraco",
   "does this skill's code actually work", "boot the reference site", "run the instance",
   "validate <skill> end-to-end". This is the runtime counterpart to `umbraco-skill-evaluator`:

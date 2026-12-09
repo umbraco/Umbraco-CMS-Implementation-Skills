@@ -4,10 +4,8 @@ This directory holds **project-local Claude Code skills** used to *author, valid
 maintain* the skills that ship in this marketplace — not the published skills themselves.
 Nothing here ships in a plugin.
 
-The published skills live in the plugins:
-
-- `plugins/content-modelling/skills/`
-- `plugins/implementation/skills/`
+The published skills live in `plugins/implementation/skills/`. Content-modelling skills moved to
+their own repo, [Umbraco CMS Content Modelling Skills](https://github.com/umbraco/Umbraco-CMS-Content-Modelling-Skills).
 
 ## What's here
 
