@@ -31,7 +31,7 @@ rediscover them.
 | A `filter`, `sort` or `fetch` option of your own, a custom property editor's JSON, an endpoint of your own under the API | `umbraco-delivery-api-extending` |
 | Members-only content: member sign-in from the front end, or a back end reading it as an API member | `umbraco-delivery-api-protected-content` |
 | A browser front end on another origin calling the API | `umbraco-security` → `references/cors.md` |
-| Caching API responses on the Umbraco server | No skill yet: [Output caching](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/headless-and-apis/content-delivery-api/output-caching.md). Off by default; turn it on with `DeliveryApi:OutputCache:Enabled` plus `ContentDuration` and `MediaDuration`. It evicts on publish, so stale pages after publishing are usually the front end's own cache |
+| Caching API responses on the Umbraco server | No skill yet: [Output caching](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/headless-and-apis/content-delivery-api/output-caching.md). Off by default; turn it on with `DeliveryApi:OutputCache:Enabled`, and optionally set `ContentDuration` and `MediaDuration`. Publishing evicts cached responses that contain the changed item, but a cached list only picks up a newly published item when `ContentDuration` expires, so keep it short where listings matter |
 | Telling the front end to refresh or rebuild when content is published | No skill yet: Umbraco's built-in [Webhooks](https://docs.umbraco.com/umbraco-cms/17.latest/develop-with-umbraco/headless-and-apis/webhooks.md) (Settings > Webhooks) |
 
 ## Decide where the secrets live first
