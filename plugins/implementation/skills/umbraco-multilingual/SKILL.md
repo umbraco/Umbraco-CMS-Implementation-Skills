@@ -39,7 +39,8 @@ matches decides which one renders. Build it in this order, since each step depen
   [languages-and-variants.md](references/languages-and-variants.md). Don't skip a step because the
   MCP is missing.
 - **Headless / Content Delivery API front ends are out of scope for now.** This skill covers Razor
-  sites.
+  sites; for cultures over the Delivery API (`Accept-Language`, `Start-Item`) use the
+  `umbraco-delivery-api-setup` skill.
 
 ## Version compatibility
 

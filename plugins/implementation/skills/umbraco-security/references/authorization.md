@@ -47,12 +47,10 @@ aliases), `allowGroup` (member groups), `allowMembers` (member IDs). So
   key also unlocks **preview (draft) content**, so it is a server-side secret: never ship it in
   browser JavaScript or a mobile app. Show previews through the front end's server side.
 - Keep internal document types out with `DisallowedContentTypeAliases`.
-- **Protected content is excluded by default.** Members reach it with a member access token:
-  enable `DeliveryApi:MemberAuthorization:AuthorizationCodeFlow` with **absolute**
-  `LoginRedirectUrls` (no wildcards), restart, then **rebuild `DeliveryApiContentIndex`**, the
-  commonly missed step. The client uses Authorization Code + PKCE with `client_id`
-  `umbraco-member`. The docs warn against public clients in web apps: for a server-rendered front
-  end, prefer a server-side flow or server-to-server access.
+- **Protected content is excluded by default.** The public access that protects a node on a Razor
+  site (*Member-protected content* above) also hides it from the Delivery API. Members and back
+  ends reach it there with member access tokens: use the `umbraco-delivery-api-protected-content`
+  skill if it is installed, or the docs pages above.
 
 ## Backoffice permissions and API users
 
