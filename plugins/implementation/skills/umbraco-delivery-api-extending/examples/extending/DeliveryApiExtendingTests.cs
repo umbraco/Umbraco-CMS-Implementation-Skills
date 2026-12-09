@@ -2,7 +2,9 @@ using System.Net;
 using System.Text.Json;
 using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Options;
 using Umbraco.Cms.Core;
+using Umbraco.Cms.Core.Configuration.Models;
 using Umbraco.Cms.Core.DeliveryApi;
 using Umbraco.Cms.Core.Models;
 using Umbraco.Cms.Core.Models.PublishedContent;
@@ -199,8 +201,39 @@ public class DeliveryApiExtendingTests
         }
         finally
         {
+            // With member authorization on (the protected-content example turns it on in this host),
+            // DeliveryApiContentIndex records whether each item is protected and applies public access
+            // changes on a background queue. Wait for the protection to reach the index before removing
+            // it, then for its removal, so the filter tests that follow don't query a protected copy.
+            bool indexed = Resolve<IOptions<DeliveryApiSettings>>().Value.MemberAuthorizationIsEnabled();
+            if (indexed)
+            {
+                await WaitUntilListedAsync(key, listed: false);
+            }
+
             publicAccessService.Delete(entry);
+            if (indexed)
+            {
+                await WaitUntilListedAsync(key, listed: true);
+            }
         }
+    }
+
+    private static async Task WaitUntilListedAsync(string key, bool listed)
+    {
+        DateTime deadline = DateTime.UtcNow.AddSeconds(30);
+        while (DateTime.UtcNow < deadline)
+        {
+            JsonElement page = await GetJsonAsync($"{Api}/content?filter=contentType:article&take=100");
+            if (Ids(page).Contains(key) == listed)
+            {
+                return;
+            }
+
+            await Task.Delay(200);
+        }
+
+        Assert.Fail($"{key} was still {(listed ? "missing from" : "in")} the anonymous article list after 30 seconds");
     }
 
     [Test]
