@@ -41,6 +41,7 @@
     <ProjectReference Include="../plugins/implementation/skills/umbraco-debugging/examples/approach-b-profiler/Umbraco-Debugging.Profiler.Example.csproj" />
     <ProjectReference Include="../plugins/implementation/skills/umbraco-security-external-logins/examples/users-backoffice/Umbraco-ExternalLogins.Users.Example.csproj" />
     <ProjectReference Include="../plugins/implementation/skills/umbraco-security-external-logins/examples/members-website/Umbraco-ExternalLogins.Members.Example.csproj" />
+    <ProjectReference Include="../plugins/implementation/skills/umbraco-delivery-api-setup/examples/delivery-api/Umbraco-DeliveryApiSetup.Example.csproj" />
     <!-- Compile-only examples are NOT referenced here — they would collide with the above (e.g.
          two controllers on GET /sitemap.xml). They're in the solution instead, so the build still
          compiles them. See each project's header. -->
