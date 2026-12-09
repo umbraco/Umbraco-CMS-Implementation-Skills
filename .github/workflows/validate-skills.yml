@@ -2,9 +2,8 @@ name: Validate skills
 
 # Deterministic, model-free gates. Implementation skills: each skill's example project is compiled
 # into the reference instance, which Umbraco-CMS.Skills.TestHost boots in-process
-# (WebApplicationFactory) and asserts over HTTP. Content-modelling skills ship markdown, so their
-# gate is the requirements linter against golden and broken fixtures. Every skill: links resolve
-# and the frontmatter is valid.
+# (WebApplicationFactory) and asserts over HTTP. Every skill: links resolve and the frontmatter
+# is valid.
 
 on:
   push:
@@ -54,27 +53,6 @@ jobs:
       # show as annotations on the PR); add --strict once the open PRs comply.
       - name: Skill docs links and reference indexes (warnings)
         run: node scripts/check-skill-docs.mjs
-
-      # Requirements-driven content-modelling skills ship markdown, not code, so there is nothing for the
-      # dotnet test gate to compile. Their gate is the requirements linter: the golden requirements must pass, and
-      # the deliberately broken fixture must fail with exactly the rules it was written to break.
-      # Exit 1 is a lint failure; anything else (2 = usage, or a crash) means the linter itself is
-      # broken. The error and warning rule lists are compared so a rule that silently stops firing
-      # is caught too. The review skill's fixture is wrong on purpose in exactly one way (its eval
-      # expects the review to carry that finding), so it is pinned the same way.
-      - name: Requirements linter passes the golden requirements and fails the broken fixtures as expected
-        run: |
-          lint=plugins/content-modelling/skills/umbraco-content-requirements-documentation/scripts/lint-requirements.mjs
-          files=plugins/content-modelling/skills/umbraco-content-requirements-documentation/evals/files
-          review=plugins/content-modelling/skills/umbraco-review-content-model/evals/files/requirements
-          node "$lint" "$files/golden-requirements"
-          for fixture in "$files/broken-requirements" "$review"; do
-            status=0
-            node "$lint" "$fixture" > /dev/null || status=$?
-            test "$status" -eq 1
-            diff <(node "$lint" "$fixture" --rules) <(tr -d '\r' < "$fixture/expected-rules.txt")
-            diff <(node "$lint" "$fixture" --warnings) <(tr -d '\r' < "$fixture/expected-warnings.txt")
-          done
 
       - name: Restore
         run: dotnet restore Umbraco-CMS.Skills.sln

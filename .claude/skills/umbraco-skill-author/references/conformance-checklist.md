@@ -4,8 +4,8 @@ Run this on the skill you're building before you ship it. Check each item agains
 fix anything that fails. A skill is ready only when every applicable item passes.
 
 **Placement & naming**
-- [ ] Folder is kebab-case in the correct plugin (`content-modelling` vs `implementation`), or in
-  `.claude/skills/` for authoring tooling
+- [ ] Folder is kebab-case under `plugins/implementation/skills/`, or in `.claude/skills/` for
+  authoring tooling (content-modelling skills belong in the Umbraco CMS Content Modelling Skills repo)
 - [ ] `name` in frontmatter matches the folder name exactly
 - [ ] Not a router with only one or two children: that is one skill whose references split the topic
 - [ ] Every topic of the card that another skill already owns is a SKIP line naming that skill, not new content
@@ -108,9 +108,6 @@ fix anything that fails. A skill is ready only when every applicable item passes
   - it is validated by `evals/evals.json`, with one MCP-connected and one MCP-absent prompt when the
     skill touches the backoffice. A recorded fixture of MCP read results (`evals/files/mcp/*.md`)
     satisfies the MCP-connected prompt: evals cannot reach a live server;
-  - if it writes or applies schema requirements docs, the requirements docs it produces pass
-    `plugins/content-modelling/skills/umbraco-content-requirements-documentation/scripts/lint-requirements.mjs`, which CI
-    runs against that skill's golden requirements and broken fixture;
   - Umbraco Developer MCP versus manual backoffice steps is one approach with two mechanisms, not an
     A/B pair, so it does not count towards the two-approach limit;
   - the PR lists which claims were checked by hand and how (unpacked package, isolated template hive,

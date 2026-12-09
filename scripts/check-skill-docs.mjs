@@ -9,8 +9,7 @@
 //     sections, each saying when to read it, so the agent can load only the part it needs.
 //     check-skill-links.mjs already checks that the anchors resolve.
 //
-// Content-modelling skills are out of scope: they build on the conventions skill, not the Umbraco
-// docs. Reports warnings and exits 0; --strict exits 1 when anything is reported.
+// Reports warnings and exits 0; --strict exits 1 when anything is reported.
 
 import fs from 'node:fs';
 import path from 'node:path';
