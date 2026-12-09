@@ -60,6 +60,7 @@ workflow; the others link into them.
 | `umbraco-hosting` | Hosting on IIS (Hosting Bundle, app pool, permissions, `web.config`) or in Docker (Compose locally, production images, volumes), plus liveness and readiness health probes |
 | `umbraco-installation` | Creates a new project on the version you meant (LTS or latest, pinned), installs it unattended for CI, containers and fresh clones, runs unattended upgrades, and tries nightly builds |
 | `umbraco-delivery-api-setup` | Turns on and queries the Content and Media Delivery API for a headless front end, with runtime-tested sample requests and an external "Save and preview" option |
+| `umbraco-delivery-api-extending` | Custom Delivery API filter, sort and fetch options, property editor output and endpoints, with runtime-tested handlers that index published values and keep member access checks |
 
 ## Quick Start
 
