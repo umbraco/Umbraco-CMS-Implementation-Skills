@@ -61,6 +61,7 @@ workflow; the others link into them.
 | `umbraco-installation` | Creates a new project on the version you meant (LTS or latest, pinned), installs it unattended for CI, containers and fresh clones, runs unattended upgrades, and tries nightly builds |
 | `umbraco-delivery-api-setup` | Turns on and queries the Content and Media Delivery API for a headless front end, with runtime-tested sample requests and an external "Save and preview" option |
 | `umbraco-delivery-api-extending` | Custom Delivery API filter, sort and fetch options, property editor output and endpoints, with runtime-tested handlers that index published values and keep member access checks |
+| `umbraco-delivery-api-protected-content` | Member sign-in and server-to-server access to protected Delivery API content, with runtime-tested configuration, a member login path and a token-reusing client |
 
 ## Quick Start
 
