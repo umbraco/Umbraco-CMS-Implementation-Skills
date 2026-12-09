@@ -63,12 +63,16 @@ public class DeliveryApiExtendingTests
         await Resolve<IIndexRebuilder>().RebuildIndexAsync(
             Constants.UmbracoIndexes.DeliveryApiContentIndexName, delay: TimeSpan.Zero, useBackgroundThread: false);
 
-        // Wait until the new field answers, rather than for a fixed time.
+        // Wait until every article by the author answers, rather than for a fixed time. The rebuild
+        // indexes in batches, so the first match can arrive before the last one does.
+        int expected = ArticlesBy(AuthorKey).Length;
+        int indexed = 0;
         DateTime deadline = DateTime.UtcNow.AddSeconds(60);
         while (DateTime.UtcNow < deadline)
         {
             JsonElement filtered = await GetJsonAsync($"{Api}/content?filter=author:{AuthorKey}&take=100");
-            if (filtered.GetProperty("total").GetInt32() > 0)
+            indexed = filtered.GetProperty("total").GetInt32();
+            if (indexed >= expected)
             {
                 return;
             }
@@ -76,7 +80,7 @@ public class DeliveryApiExtendingTests
             await Task.Delay(500);
         }
 
-        Assert.Fail("DeliveryApiContentIndex never returned the author field after a rebuild");
+        Assert.Fail($"DeliveryApiContentIndex returned {indexed} of {expected} articles by the author after a rebuild");
     }
 
     private static string[] ArticlesBy(params string[] authorKeys)
