@@ -59,6 +59,7 @@ workflow; the others link into them.
 | `umbraco-security` | Entry point for securing a site: HTTPS behind proxies, CORS for headless front ends, user and member login rules, authorization, production hardening; routes CSP, SSO and 2FA to their own skills |
 | `umbraco-hosting` | Hosting on IIS (Hosting Bundle, app pool, permissions, `web.config`) or in Docker (Compose locally, production images, volumes), plus liveness and readiness health probes |
 | `umbraco-installation` | Creates a new project on the version you meant (LTS or latest, pinned), installs it unattended for CI, containers and fresh clones, runs unattended upgrades, and tries nightly builds |
+| `umbraco-content-delivery-api` | Entry point for headless work with the Content Delivery API: routes setup, extending, protected content and CORS to their skills, and triages symptoms such as empty queries, 401s and stale content |
 | `umbraco-delivery-api-setup` | Turns on and queries the Content and Media Delivery API for a headless front end, with runtime-tested sample requests and an external "Save and preview" option |
 | `umbraco-delivery-api-extending` | Custom Delivery API filter, sort and fetch options, property editor output and endpoints, with runtime-tested handlers that index published values and keep member access checks |
 | `umbraco-delivery-api-protected-content` | Member sign-in and server-to-server access to protected Delivery API content, with runtime-tested configuration, a member login path and a token-reusing client |
