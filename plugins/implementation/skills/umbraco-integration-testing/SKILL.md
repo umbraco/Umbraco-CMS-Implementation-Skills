@@ -2,14 +2,15 @@
 name: umbraco-integration-testing
 description: >
   Write NUnit integration tests for an Umbraco 17+ site or package on Umbraco's own test harness
-  (the Umbraco.Cms.Tests.Integration package): tests that boot a real Umbraco against a real
-  database, exercise services, notification handlers and cache behaviour, or call controllers
-  through the in-process test server. Use this whenever the user asks to "add integration tests",
-  "test my notification handler", "test this against a real database", "test my API controller end
-  to end", "set up Umbraco.Cms.Tests.Integration", "use UmbracoIntegrationTest", or asks why an
-  Umbraco integration test won't compile, never runs its setup, or passes when it shouldn't.
-  SKIP: pure unit tests with mocks only, browser/E2E tests (Playwright acceptance tests),
-  Umbraco 13 or below, and non-Umbraco projects.
+  (the Umbraco.Cms.Tests.Integration package), booting a real Umbraco against a real database.
+  Use this whenever the user asks to "add integration tests", "test my notification handler", "test
+  this against a real database", "test my API controller end to end", "test that the cache is
+  cleared", "set up Umbraco.Cms.Tests.Integration" or "use UmbracoIntegrationTest", or says "how do I
+  test my Umbraco code", "my Umbraco tests won't start", "Assert.AreEqual doesn't exist", "missing
+  configuration when the tests run" or "my test passes even when the code is broken".
+  SKIP: pure unit tests with mocks only, browser/E2E tests (Playwright acceptance tests), writing
+  the handler or service itself (`umbraco-notifications`, `umbraco-services`), debugging a running
+  site (`umbraco-debugging`), Umbraco 13 or below, and non-Umbraco projects.
 ---
 
 # Integration testing
@@ -63,6 +64,8 @@ harness package only accepts its own major of Umbraco, so its major must match t
 
 ## Validation
 
-This skill has no code output, only references to the process and to Umbraco's source, so it ships
-no `assets/`, no runtime gate and no evals. Verify the tests you write by running them in the user's
-solution (steps 7 and 8 of the reference).
+Coverage tier: **Documented, nothing ran.** This skill has no code output, only references to the
+process and to Umbraco's source, so it ships no `assets/`, no `examples/` and no evals, and nothing
+in this repository builds or runs its guidance. The C# in the reference is uncompiled context; the
+real classes are in the Umbraco-CMS source it links. Verify the tests you write by running them in
+the user's solution (steps 7 and 8 of the reference).

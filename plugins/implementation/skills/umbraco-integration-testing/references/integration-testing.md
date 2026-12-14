@@ -8,6 +8,17 @@ current major); where Umbraco 17 differs, the 17 behaviour is noted with a `v17/
 Use this for behaviour that needs a real container and database. For logic you can isolate with
 mocks, a plain unit test is faster; for browser behaviour, use an E2E tool instead.
 
+## Contents
+
+- [Sources](#sources-read-before-implementing): read first, to find the harness class or Umbraco test
+  to copy for what you're testing.
+- [Steps](#steps): read when creating the test project or writing a test; the setup traps are here.
+- [False greens: caching](#false-greens-caching): read when the test involves caching, cache
+  refreshers or cache invalidation.
+- [Umbraco 17 differences](#umbraco-17-differences): read when the site is on Umbraco 17.
+- [Docs corrections](#docs-corrections): read when following the official docs page or its snippets.
+- [Done](#done): read before reporting back to the user.
+
 ## Sources (read before implementing)
 
 **Harness** (in the NuGet packages `Umbraco.Cms.Tests.Integration` and `Umbraco.Cms.Tests`):
@@ -158,7 +169,8 @@ Read the `v17/dev` copy of any other harness class before relying on a member se
 
 ## Docs corrections
 
-Checked against the Umbraco-CMS source and NuGet package metadata, not by building:
+Where you apply one of these corrections, tell the user it comes from this skill, not from a check
+you ran.
 
 | Docs | Problem | Use instead |
 |---|---|---|
@@ -171,6 +183,19 @@ Checked against the Umbraco-CMS source and NuGet package metadata, not by buildi
 
 ## Done
 
-Tell the user where the test project is, how to run it (`dotnet test <project>`), which behaviour each
-test proves, and how you proved each one can fail. If you couldn't build or run the tests, say so
-plainly instead of implying they pass.
+Tell the user:
+
+- **Where the test project is and how to run it** (`dotnet test <project>`), and that it belongs in
+  its own CI step, because every test boots Umbraco and is slow.
+- **Which behaviour each test proves, and how you proved it can fail.** A test never seen red may pass
+  whether or not the code works.
+- **The harness major must move with the site.** When they upgrade Umbraco, upgrade
+  `Umbraco.Cms.Tests.Integration` to the same major; it only accepts its own major of Umbraco.
+- **Keep NUnit aligned with the harness.** If a tool or template adds a newer NUnit later, the classic
+  asserts stop compiling.
+- **Keep the global setup class outside any namespace**, even if a style rule complains, or the
+  harness configuration isn't read.
+- **For cache tests, the harness overrides are what make the test meaningful.** Removing them makes
+  the test pass whatever the code does.
+- **What you couldn't verify.** If you didn't build or run the tests, say so plainly instead of
+  implying they pass.
