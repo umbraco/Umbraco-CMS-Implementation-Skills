@@ -37,6 +37,7 @@ A Claude Code plugin marketplace with skills for Umbraco **implementation** (sit
 | `umbraco-delivery-api-setup` | Turns on and queries the Content and Media Delivery API for a headless front end, with runtime-tested sample requests and an external "Save and preview" option |
 | `umbraco-delivery-api-extending` | Custom Delivery API filter, sort and fetch options, property editor output and endpoints, with runtime-tested handlers that index published values and keep member access checks |
 | `umbraco-delivery-api-protected-content` | Member sign-in and server-to-server access to protected Delivery API content, with runtime-tested configuration, a member login path and a token-reusing client |
+| `umbraco-integration-testing` | NUnit integration tests on Umbraco's test harness, including the caching traps that make tests pass when they shouldn't |
 
 ## Quick Start
 
