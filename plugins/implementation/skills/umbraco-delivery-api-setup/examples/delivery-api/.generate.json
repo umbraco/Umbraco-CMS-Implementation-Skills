@@ -1,0 +1,21 @@
+{
+  "_comment": "How scripts/generate-examples.mjs builds this example from the skill's assets/. host = clean: the preview URL provider and composer register into DI, and the sample requests need Clean's content (articleList at /blog/, article items with an author picker). The appsettings block is not loaded by the host; the fixture binds it into DeliveryApiSettings (Bound), because enabling Media or hiding a type on the shared host would change what other examples see. The provider is inert unless ExternalPreview is configured, which the shared host never does. No requires: the only kinds the harness checks are root-level, and the listing and items sit below the root; the fixture asserts each request returns content instead.",
+  "host": "clean",
+  "namespace": "Umbraco.Skills.Examples.DeliveryApiSetup",
+  "placeholders": {
+    "<PreviewProviderAlias>": "ExternalPreview",
+    "<DisallowedContentTypeAlias>": "xMLSitemap",
+    "<ListingPath>": "blog",
+    "<RootPath>": "home",
+    "<ItemContentTypeAlias>": "article",
+    "<TitlePropertyAlias>": "title",
+    "<PickerPropertyAlias>": "author"
+  },
+  "assets": [
+    "ExternalPreviewUrlProvider.cs",
+    "ExternalPreviewComposer.cs",
+    "umbraco-package.json",
+    "appsettings.DeliveryApi.json",
+    "delivery-api.http"
+  ]
+}

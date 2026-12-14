@@ -1,0 +1,18 @@
+{
+  "name": "<PreviewProviderAlias>",
+  "extensions": [
+    {
+      "type": "workspaceActionMenuItem",
+      "kind": "previewOption",
+      "alias": "<PreviewProviderAlias>.PreviewOption",
+      "name": "External preview option",
+      "forWorkspaceActions": "Umb.WorkspaceAction.Document.SaveAndPreview",
+      "weight": 99,
+      "meta": {
+        "icon": "icon-out",
+        "label": "Preview on the website",
+        "urlProviderAlias": "<PreviewProviderAlias>"
+      }
+    }
+  ]
+}

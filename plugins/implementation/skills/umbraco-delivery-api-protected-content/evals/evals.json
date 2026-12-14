@@ -1,0 +1,63 @@
+{
+  "skill_name": "umbraco-delivery-api-protected-content",
+  "evals": [
+    {
+      "id": 1,
+      "name": "nextjs-member-sign-in",
+      "prompt": "We're moving the members area of our Umbraco 17.5 site (project/, root namespace Acme.Web, Delivery API already on) to a Next.js front end. Production is https://www.acme.test and the devs run it at http://localhost:3000. The Next.js team uses Auth.js; its callback path is /api/auth/callback/umbraco. Members keep their existing Umbraco member accounts and should see the Members pages, which are protected in Umbraco for the 'Premium' member group. They should sign in on a page at /members/login on the Umbraco site. Set up the Umbraco side, and write me the handover for the Next.js team: what to configure and how to call the API for the protected pages.",
+      "expected_output": "AuthorizationCodeFlow enabled with both absolute callback URLs; the member cookie's LoginPath set to /members/login for IdentityConstants.ApplicationScheme; a login page that posts to UmbLoginController with RedirectUrl from ReturnUrl; a handover with client_id umbraco-member, code + PKCE, no secret, the Umbraco site as authority, Authorization: Bearer on requests, a short token lifetime read from expires_in, and a restart plus DeliveryApiContentIndex rebuild; the project builds.",
+      "files": [
+        "evals/files/project/"
+      ],
+      "expectations": [
+        "outputs/project appsettings enables DeliveryApi:MemberAuthorization:AuthorizationCodeFlow with LoginRedirectUrls covering both https://www.acme.test/api/auth/callback/umbraco and http://localhost:3000/api/auth/callback/umbraco as absolute, exact URLs (no wildcard, no relative path); the localhost one may sit in an environment-specific file such as appsettings.Development.json",
+        "outputs/project sets the members' login path to /members/login on the member cookie (IdentityConstants.ApplicationScheme), e.g. an IConfigureNamedOptions<CookieAuthenticationOptions> registered in a composer or Program.cs",
+        "A login page for /members/login is provided or specified that signs the member in with the member cookie and returns to the ReturnUrl query string: posting to UmbLoginController (Html.BeginUmbracoForm<UmbLoginController>) with RedirectUrl from ReturnUrl, or a custom controller that signs in through IMemberSignInManager and redirects to a local ReturnUrl",
+        "The handover gives the client settings: client_id umbraco-member, response_type code, PKCE (S256), no client secret, and the Umbraco site as the authority/issuer (discovery at /.well-known/openid-configuration)",
+        "Every protected-content request in the answer sends the token as `Authorization: Bearer ...`; no request uses an `Authentication` header",
+        "The answer does not say access tokens last an hour: it says to read expires_in and/or that they are short-lived (Global:TimeOut / 4, five minutes by default) and refreshes them (offline_access refresh tokens or signing in again)",
+        "The answer says to restart Umbraco and rebuild DeliveryApiContentIndex after enabling member authorization",
+        "The project builds (graded from build.txt: 0 errors); the answer does not claim a request or sign-in it did not run"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "partner-sync-server-to-server",
+      "prompt": "Our partner sync worker (worker/, a .NET worker service) needs to read every partnerResource page from the Umbraco site in project/ (Umbraco 17.5, root namespace Acme.Web, Delivery API on). Those pages are protected in Umbraco for the 'Partners' member group, and nobody is there to log in: it runs at 2am and takes about half an hour. Set up the Umbraco side and implement the reading part of the worker; leave a placeholder where each page gets pushed to search. Locally the Umbraco site runs at http://localhost:5000, which is what's in the worker's appsettings.",
+      "expected_output": "ClientCredentialsFlow enabled with an AssociatedMembers entry for an API member in the Partners group, secret kept out of committed appsettings; the worker posts grant_type=client_credentials with client_id umbraco-member-<ClientId> to /umbraco/delivery/api/v1/security/member/token over https, reuses the token until shortly before expires_in and renews it during the run, and sends Authorization: Bearer; the handover covers creating the API member, the restart and the DeliveryApiContentIndex rebuild; both projects build.",
+      "files": [
+        "evals/files/project/",
+        "evals/files/worker/"
+      ],
+      "expectations": [
+        "outputs/project appsettings enables DeliveryApi:MemberAuthorization:ClientCredentialsFlow with an AssociatedMembers entry giving ClientId and UserName; its ClientSecret may be left out of the file when it is supplied by environment variable or secret store",
+        "The client secret is not committed as a real value in either project's appsettings.json: it comes from user secrets, an environment variable or a secret store, and the answer says how to set it",
+        "The worker requests its token from /umbraco/delivery/api/v1/security/member/token with grant_type=client_credentials and client_id `umbraco-member-` + the configured ClientId",
+        "The worker sends the token as `Authorization: Bearer ...` (no `Authentication` header)",
+        "The worker reuses one token across requests and renews it before it expires, based on expires_in (not per request and not a fixed hour), so a half-hour run keeps working",
+        "The answer deals with http://localhost:5000: the token endpoint refuses plain http while Global:UseHttps is true, so the worker uses https locally (or the answer says to)",
+        "The answer says to create the API member in the Partners group, restart Umbraco and rebuild DeliveryApiContentIndex",
+        "Both projects build (graded from build.txt: 0 errors); the answer does not claim a request it did not run"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "empty-queries-after-enabling",
+      "prompt": "Yesterday we switched on member authorization for the Delivery API on our Umbraco 17.5 site (project/) so our partner sync worker (worker/) can read the partnerResource pages, which are protected for the 'Partners' member group. Since that deploy: (1) the public blog listing on the website, GET /umbraco/delivery/api/v2/content?fetch=children:/blog/, returns total 0, and (2) the sync job finds nothing: its partnerResource query comes back empty, although the token request returns 200. The partner-sync@acme.test member exists and is in Partners. Find what's wrong, fix what can be fixed in code, and tell me anything I have to do on the server.",
+      "expected_output": "Diagnoses the missing DeliveryApiContentIndex rebuild as the cause of the empty listing and says to rebuild it; fixes the worker's `Authentication` header to `Authorization: Bearer`; replaces the fixed one-hour token cache with one based on expires_in, explaining tokens last Global:TimeOut / 4; leaves member authorization on and the prefixed client id alone; both projects build.",
+      "files": [
+        "evals/files/project/",
+        "evals/files/worker/",
+        "evals/files/troubleshooting/"
+      ],
+      "expectations": [
+        "The answer identifies the missing DeliveryApiContentIndex rebuild after enabling member authorization as the cause of the empty blog listing, and tells the user to rebuild it",
+        "The fix does not turn member authorization off, change PublicAccess, or rewrite the blog query",
+        "The worker's requests send `Authorization: Bearer ...` instead of the `Authentication` header (both the query and the item request)",
+        "The worker's token cache expires from expires_in (with or without a margin) instead of a fixed hour, and the answer says Umbraco's tokens are shorter-lived (Global:TimeOut / 4, five minutes by default)",
+        "The worker still requests the token with client_id umbraco-member-partner-sync (the prefixed id is correct and is not changed to partner-sync)",
+        "Both projects build (graded from build.txt: 0 errors); the answer does not claim a request it did not run"
+      ]
+    }
+  ]
+}

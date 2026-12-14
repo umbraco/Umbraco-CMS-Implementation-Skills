@@ -23,6 +23,9 @@
 // positions, so element-position tokens (`<Design>`) are ignored — which is correct, since those
 // are the XML's own structure, not placeholders.
 //
+// A `.http` request file has no strings, generics or markup of its own, so every position in it is a
+// placeholder position: a token in a request line or header is checked wherever it appears.
+//
 // No dependencies — Node standard library only.
 
 import fs from "node:fs";
@@ -39,8 +42,11 @@ const NAMESPACE_DECL = /^\s*namespace\s/;
 export class ManifestError extends Error {}
 
 /** Yield the substrings of `line` in which a <Token> would be a placeholder. */
-function* placeholderPositions(line) {
-  if (NAMESPACE_DECL.test(line)) yield line;
+function* placeholderPositions(line, assetPath = "") {
+  if (assetPath.endsWith(".http") || NAMESPACE_DECL.test(line)) {
+    yield line;
+    return;
+  }
   for (const match of line.matchAll(STRING_LITERAL)) yield match[0];
 }
 
@@ -98,7 +104,7 @@ export function check(manifestPath, assetPaths, { log = console.error } = {}) {
       // Terminator re-added because NAMESPACE_DECL's trailing `\s` can match it, matching how
       // the file is read line-by-line rather than split.
       const line = `${rawLines[index]}\n`;
-      for (const fragment of placeholderPositions(line)) {
+      for (const fragment of placeholderPositions(line, assetPath)) {
         for (const match of fragment.matchAll(CANDIDATE)) {
           const token = match[0];
           seen.add(token);

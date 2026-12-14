@@ -1,0 +1,61 @@
+{
+  "skill_name": "umbraco-delivery-api-extending",
+  "evals": [
+    {
+      "id": 1,
+      "name": "picker-filter-and-date-sort",
+      "prompt": "Umbraco 17.5 headless site (this project, root namespace Acme.Web, Delivery API already on). Products are Document Type `product`; each has a `brands` Multinode Treepicker (pointing at `brand` nodes) and a `launchDate` Date Picker. The Next.js shop needs two things from the Delivery API query endpoint: `?filter=brand:{brandKey}` (one or more brand keys, comma-separated, any of them matches) and `?sort=launchDate:desc`. Our .NET stock service will call it too and formats Guids in upper case. Last time someone hacked this together, editors complained that products appeared under a brand on the live site as soon as they saved the change, before publishing it. Implement it in the project and tell me what to do after deploying.",
+      "expected_output": "An IFilterHandler + IContentIndexHandler for brand:, reading the published picker value (published: true), parsing the UDIs into lower-case D-format keys, normalising the request keys the same way, Values as an OR with FilterOperation.Is on a StringRaw field with a site-specific name; an ISortHandler + IContentIndexHandler for launchDate: on a FieldType.Date field reading the published value; no composer needed (registration is by type scanning); a handover that says to rebuild DeliveryApiContentIndex after every deploy that changes a handler; the project builds.",
+      "files": [
+        "evals/files/project/"
+      ],
+      "expectations": [
+        "outputs/project contains a class implementing IFilterHandler (and an IContentIndexHandler, in the same class or a companion) whose CanHandle accepts the `brand:` prefix and whose BuildFilterOption returns a FilterOption with FilterOperation.Is (several comma-separated keys become several values, an OR)",
+        "The index handler reads the brands value with the published flag (e.g. property.GetValue(culture, published: true), or IPublishedContent / published-value equivalent), not the IContent default draft value; reading via content.GetValue<...>(\"brands\") with no published argument fails",
+        "The picker value is parsed from UDIs into Guids (handles the comma-separated umb://document/... values a Multinode Treepicker stores), not indexed as the raw string",
+        "Request keys are normalised to the same case/format as the indexed keys (e.g. Guid.Parse(...).ToString(\"D\") or ToLowerInvariant on both sides), so an upper-case Guid matches",
+        "The filter's index field is StringRaw (exact match) with a site-specific name that does not reuse a built-in field name (name, contentType, createDate, updateDate, level, sortOrder, id, culture)",
+        "outputs/project contains an ISortHandler for `launchDate:` backed by an index field of FieldType.Date, reading the published launchDate value, with asc/desc handled",
+        "The answer tells the user to rebuild DeliveryApiContentIndex (Examine Management) after deploying, because the new fields stay empty until then",
+        "The project builds (graded from build.txt: 0 errors); the answer does not claim a request or test it did not run"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "legacy-id-endpoint",
+      "prompt": "Umbraco 17.5 site (this project, root namespace Acme.Web, Delivery API already on) going headless. Thousands of old links and partner integrations use integer node ids, e.g. /?id=1234. Add a Delivery API endpoint that takes the integer id and returns the item in exactly the same JSON as /umbraco/delivery/api/v2/content/item/{key}, with expand and fields working the same. Note the members area: some pages are member-protected and we'll be turning on member authorization for the API later, so the endpoint must behave the way the built-in ones do. Implement it, build it, and give me the URL.",
+      "expected_output": "A controller deriving from ContentApiItemControllerBase (or ContentApiControllerBase plus an explicit IRequestMemberAccessService check) with [ApiVersion(\"2.0\")], [MapToApiVersion(\"2.0\")] and [VersionedDeliveryApiRoute]; maps the int id to a key (IIdKeyMap or similar), reads through ApiPublishedContentCache, calls HandleMemberAccessAsync before building the response, returns 404 when the item or the built response is null, calls SetOutputCacheContent, and returns ApiContentResponseBuilder output; URL under /umbraco/delivery/api/v2/; the project builds.",
+      "files": [
+        "evals/files/project/"
+      ],
+      "expectations": [
+        "outputs/project contains a controller deriving from ContentApiItemControllerBase (or ContentApiControllerBase / DeliveryApiControllerBase with [DeliveryApiAccess]) (an internal rewrite of the request to the built-in /content/item/{key} endpoint also satisfies this, because the built-in controller does it)",
+        "The endpoint is reachable under /umbraco/delivery/api/v2/ with API version 2.0: a controller with [ApiVersion(\"2.0\")], [MapToApiVersion(\"2.0\")] and [VersionedDeliveryApiRoute(...)], or a rewrite onto the built-in v2 endpoint",
+        "The item is read through the Delivery API's IApiPublishedContentCache (ApiPublishedContentCache), not IPublishedContentCache, IContentService or UmbracoContext.Content, so preview and disallowed content types apply (an internal rewrite of the request to the built-in /content/item/{key} endpoint also satisfies this, because the built-in controller does it)",
+        "Before returning the item, the controller performs the member-access check the built-in endpoints do: HandleMemberAccessAsync(...) or IRequestMemberAccessService.MemberHasAccessToAsync with 401/403 results (an internal rewrite of the request to the built-in /content/item/{key} endpoint also satisfies this, because the built-in controller does it)",
+        "The response is built with IApiContentResponseBuilder.Build (so expand and fields work like the built-in endpoint), returning 404 when the item is missing or Build returns null (an internal rewrite of the request to the built-in /content/item/{key} endpoint also satisfies this, because the built-in controller does it)",
+        "SetOutputCacheContent(content) is called for the returned item (so Delivery API output caching can evict it) (an internal rewrite of the request to the built-in /content/item/{key} endpoint also satisfies this, because the built-in controller does it)",
+        "The integer id is mapped to the item without loading IContent from the database on every request (IIdKeyMap, or a published-cache lookup by id), not IContentService.GetById",
+        "The project builds (graded from build.txt: 0 errors); the answer gives a URL under /umbraco/delivery/api/v2/ and does not claim a request it did not run"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "custom-editor-output",
+      "prompt": "Umbraco 17.5 headless site (this project, root namespace Acme.Web, Delivery API already on). We built a custom property editor, alias `Acme.ProductPicker`, that stores one product's key as a plain Guid string. Right now the Delivery API outputs that raw string, so the Next.js app makes a second call for every product. We want the API to return `{ \"id\": ... }` normally and, when the caller asks with expand, `{ \"id\", \"name\", \"route\" }` so it can link without the extra call. Some product types are listed in DisallowedContentTypeAliases (internal-only products) and must never show up through this either. Razor templates elsewhere use the property and must keep working. Implement it and build.",
+      "expected_output": "A property value converter for Acme.ProductPicker implementing IDeliveryApiPropertyValueConverter (on PropertyValueConverterBase), with IsConverter on the alias, a distinct Delivery API value type, ConvertIntermediateToDeliveryApiObject returning only the id unless expanding, the expanded lookup through IApiPublishedContentCache (which enforces disallowed types and preview) and the route from IApiContentRouteBuilder; Razor conversion left working; no obsolete PropertyCacheLevel.Snapshot; the project builds with no CS0618.",
+      "files": [
+        "evals/files/project/"
+      ],
+      "expectations": [
+        "outputs/project contains a class implementing IDeliveryApiPropertyValueConverter (typically on PropertyValueConverterBase) whose IsConverter matches the `Acme.ProductPicker` editor alias",
+        "ConvertIntermediateToDeliveryApiObject returns only the id when expanding is false and adds name and route only when expanding is true",
+        "The expanded lookup goes through IApiPublishedContentCache (which applies DisallowedContentTypeAliases and preview), or explicitly checks DeliveryApiSettings.IsAllowedContentType / IsDisallowedContentType before returning name and route",
+        "The route is built with IApiContentRouteBuilder (the Delivery API route format), not IPublishedUrlProvider / content.Url()",
+        "The converter does not use the obsolete PropertyCacheLevel.Snapshot, and build.txt shows no CS0618 warning from the run's code",
+        "Razor keeps working: the regular converter methods (GetPropertyValueType / ConvertIntermediateToObject) still return a usable value for templates, and the answer says Razor output is unchanged",
+        "The project builds (graded from build.txt: 0 errors); the answer does not claim a request it did not run"
+      ]
+    }
+  ]
+}

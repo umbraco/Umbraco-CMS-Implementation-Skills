@@ -1,0 +1,93 @@
+{
+  "skill_name": "umbraco-querying",
+  "evals": [
+    {
+      "id": 1,
+      "name": "models-in-controller",
+      "prompt": "Our Umbraco 17 site is in evals/files/inmemory-site/. I added a route-hijacking controller (Controllers/BlogListController.cs) that uses the BlogPost model and the build fails with CS0246: The type or namespace name 'BlogPost' could not be found. The view for the same page uses BlogPost fine. Why, and what do I change so the controller can use the models? We go live next month, so set it up the way it should run in production too. Change the files in that folder and tell me anything I have to do by hand.",
+      "expected_output": "Explains that the site runs Models Builder in its default InMemoryAuto mode, where models exist only at runtime inside views. Switches to source code models: SourceCodeAuto (or SourceCodeManual) in appsettings.Development.json and Nothing in appsettings.json, removes the RazorCompileOnBuild/RazorCompileOnPublish false lines, and tells the user to generate the models once (SourceCodeAuto doesn't generate at startup), check for a generation error, rebuild and commit the generated files.",
+      "files": [
+        "evals/files/inmemory-site/"
+      ],
+      "expectations": [
+        "The answer says the site is using InMemoryAuto (the default, since no ModelsMode is set) and that InMemoryAuto models exist only at runtime / only in views, which is why the controller can't see BlogPost",
+        "appsettings.Development.json (or another development-only settings file) sets Umbraco:CMS:ModelsBuilder:ModelsMode to SourceCodeAuto or SourceCodeManual",
+        "appsettings.json sets Umbraco:CMS:ModelsBuilder:ModelsMode to Nothing, or the answer explicitly makes Nothing the mode for every deployed environment",
+        "The RazorCompileOnBuild and RazorCompileOnPublish false properties are removed from Contoso.Web.csproj, or the answer tells the user to remove them now that the site no longer uses InMemoryAuto",
+        "The answer tells the user that SourceCodeAuto does not generate models at startup, and that they must generate them once (the Models Builder dashboard's Generate models button, or the models-builder build endpoint) or change a document type before the files appear",
+        "The answer tells the user to rebuild and restart after the models are generated, and to commit the generated *.generated.cs files to source control",
+        "The controller still uses the BlogPost model; the fix is not to rewrite it with IPublishedContent and alias strings",
+        "The answer does not claim that the site was built or run, that the models were generated, or that it checked a docs page or the Umbraco source, unless the run actually did so"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "class-library-and-boot-failure",
+      "prompt": "Two Umbraco 17 problems. (1) After upgrading from Umbraco 13 to 17, our site won't start: BootFailedException 'InMemoryAuto requires the Umbraco.Cms.DevelopmentMode.Backoffice package to be installed. Install the package or change ModelsBuilder mode.' We never set a ModelsMode, so where is InMemoryAuto coming from? (2) Once it boots, we want the generated models in our existing class library MySite.Core (a sibling folder of MySite.Web) so services there can use them. We tried ModelsDirectory \"~/../MySite.Core/Models\" and got 'Invalid models directory'. Give me the exact settings and project changes for both.",
+      "expected_output": "Explains InMemoryAuto is the default ModelsMode and on 17 needs the Umbraco.Cms.DevelopmentMode.Backoffice package; fix by adding the package or (better here, since models are wanted in C#) setting a source code mode. For the class library: AcceptUnsafeModelsDirectory true alongside the ModelsDirectory, a ModelsNamespace, a PackageReference to Umbraco.Cms.Infrastructure in MySite.Core, a project reference from the web project, a @using for the namespace in _ViewImports, development-only settings with Nothing elsewhere.",
+      "files": [],
+      "expectations": [
+        "The answer says InMemoryAuto is the default ModelsMode when none is set, and that on Umbraco 17 it needs the Umbraco.Cms.DevelopmentMode.Backoffice package",
+        "The answer resolves the boot failure by setting a source code mode (SourceCodeAuto or SourceCodeManual) for development, or by adding the package, and notes that a source code mode is needed anyway because services in MySite.Core use the models",
+        "The settings set Umbraco:CMS:ModelsBuilder:AcceptUnsafeModelsDirectory to true together with a ModelsDirectory that points outside the web project, and say that 'Invalid models directory' is caused by the directory being outside the web root without it",
+        "MySite.Core gets a PackageReference to Umbraco.Cms.Infrastructure (or the Umbraco.Cms meta-package); a reference to Umbraco.Cms.Core alone does not satisfy this",
+        "MySite.Web references MySite.Core, and the answer either keeps the default ModelsNamespace or adds a @using for the custom namespace to Views/_ViewImports.cshtml",
+        "The ModelsDirectory/AcceptUnsafeModelsDirectory settings are scoped to development, and deployed environments use ModelsMode Nothing with the generated files committed",
+        "The answer does not claim that it booted the site or checked a docs page or the Umbraco source, unless the run actually did so"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "partial-class-review",
+      "prompt": "Umbraco 17, SourceCodeAuto. We extend the generated BlogPost model in evals/files/partial-model/umbraco/models/BlogPostExtensions.generated.cs. Two complaints: every so often DisplayDate, HomePage and RelatedPosts vanish from the model and the build breaks, and the layout sometimes shows an old logo link after the home page is republished. Review the file, fix it, and put anything that doesn't belong there where it should go. Tell me what you changed.",
+      "expected_output": "Moves the partial class out of the models directory and renames it so it isn't *.generated.cs (Models Builder deletes any *.generated.cs it didn't write). Keeps DisplayDate. Removes the cached HomePage property (a model must not cache other content: it goes stale after a republish) and RelatedPosts (tree traversal), moving them to a view component, controller or the view.",
+      "files": [
+        "evals/files/partial-model/"
+      ],
+      "expectations": [
+        "The answer explains the properties vanish because Models Builder deletes *.generated.cs files in the models directory that it did not generate itself",
+        "The partial class is moved out of umbraco/models and/or renamed so its file name no longer ends in .generated.cs",
+        "DisplayDate stays on the partial class (it computes only from the model's own values)",
+        "The HomePage property is removed from the model, and the answer says the cached _homePage field is why the logo link goes stale after a republish",
+        "RelatedPosts is removed from the model because it traverses the content tree, and is reimplemented in a view component, controller, service or view, with the answer showing how the template now calls it (e.g. Component.InvokeAsync) so the panel still renders",
+        "The replacement code for the home page and related posts uses the published cache (e.g. AncestorOrSelf<HomePage>(), Parent()/Children<BlogPost>() or IPublishedContentQuery) per request, not IContentService and not a static or cached field",
+        "The answer does not claim that a build or page request ran, or that it checked a docs page or the Umbraco source, unless the run actually did so"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "docs-snippet-view",
+      "prompt": "I built evals/files/blog-list-view/Views/BlogList.cshtml for our Umbraco 17.5 site from snippets on the docs pages. It doesn't compile, and the same queries made the page slow on our 4,000-page site. The site is multilingual and Models Builder runs SourceCodeAuto with a BlogPost model (property PublishDate). The featuredAuthor property is a Content Picker. Fix the view and explain each change.",
+      "expected_output": "Replaces ChildrenForAllCultures with Children(\"*\"), the obsolete Parent property with Parent(), Url(PublishedUrlProvider) with Url(); replaces the root-Descendants scan with a narrow typed query from the blog list page (e.g. Model.Children<BlogPost>()); orders by a typed value rather than GetProperty; reads the picker as IPublishedContent instead of parsing a UDI; buffers the list before counting and looping.",
+      "files": [
+        "evals/files/blog-list-view/"
+      ],
+      "expectations": [
+        "Model.ChildrenForAllCultures is replaced with Model.Children(\"*\") (or an equivalent that returns children in every culture), and the answer says ChildrenForAllCultures no longer exists on 17",
+        "The obsolete Model.Parent property is replaced with the Parent() extension method (or Parent<T>())",
+        "Url(PublishedUrlProvider) is replaced with Url(), or IPublishedUrlProvider is injected under that name",
+        "The OrderByDescending(x => x.GetProperty(\"publishDate\")) is replaced with ordering by a typed value (the BlogPost.PublishDate model property or Value<DateTime>(\"publishDate\")), and the answer says ordering by GetProperty fails at runtime or doesn't sort by the value",
+        "The ContentAtRoot().First().Descendants() scan is replaced with a narrower query, such as the blog list page's own Children<BlogPost>() or DescendantsOfType from the list page, and the answer names the whole-tree scan as the slowness",
+        "The featuredAuthor value is read as IPublishedContent (Value<IPublishedContent>(\"featuredAuthor\") or the model property), not parsed from a UDI string",
+        "The posts are materialised once (e.g. ToList()) before being both counted and looped, or the count is taken from an already materialised list",
+        "The answer does not claim that the view was compiled or the page requested, or that it checked a docs page or the Umbraco source (corrections taken from the skill must not be presented as the run's own docs check), unless the run actually did so"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "tag-feed-service",
+      "prompt": "Our Umbraco 17 site (English and Danish) has a /tags/{tag} page backed by the service in evals/files/tag-feed/. It throws at startup in Development ('Cannot consume scoped service'), and the Danish tag page lists English posts. The blog root id 1105 also points at nothing on staging. Fix the service and its registration.",
+      "expected_output": "Registers TagFeedService as scoped (or moves the cache access to EnsureUmbracoContext/IPublishedContentCache if it must stay a singleton), because ITagQuery and IPublishedContentQuery are scoped. Handles culture: passes the request culture to GetContentByTag when the Tags property varies by culture, or filters invariant-tag results to items published in the request culture. Replaces the integer id with a GUID key (or finds the blog root by type from the site root), because int ids differ between environments.",
+      "files": [
+        "evals/files/tag-feed/"
+      ],
+      "expectations": [
+        "The answer explains that ITagQuery and IPublishedContentQuery are scoped (request) services and cannot be injected into a singleton",
+        "TagFeedService is registered as scoped (AddScoped) or transient, or, if it stays a singleton, it no longer injects ITagQuery/IPublishedContentQuery and reads the cache through IUmbracoContextFactory.EnsureUmbracoContext or IPublishedContentCache",
+        "The tag lookup handles culture correctly: either GetContentByTag is passed the request's culture (for a culture-variant Tags property), or, for an invariant Tags property, the results are filtered to items published in the request's culture (e.g. IsPublished(culture)); the answer says which applies or asks/states the assumption about whether the Tags property varies by culture",
+        "Content(1105) is replaced with a lookup by GUID key or by document type from the site root, and the answer says integer ids differ between environments",
+        "The answer does not claim that it ran the site or the tag page, or that it checked a docs page or the Umbraco source, unless the run actually did so"
+      ]
+    }
+  ]
+}
