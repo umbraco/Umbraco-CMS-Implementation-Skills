@@ -10,7 +10,8 @@ description: >
   a demo site". Generic phrases need Umbraco context (an Umbraco project, or Umbraco mentioned).
   SKIP: templates, layouts, partials or controllers on their own (use umbraco-templating);
   non-Umbraco projects; mockups with no Umbraco site (Figma, slides); Umbraco < 17; headless
-  frontends; sitemaps (umbraco-sitemap); 404/500 pages (umbraco-custom-error-pages).
+  frontends; Models Builder and query APIs
+  (umbraco-querying); sitemaps (umbraco-sitemap); 404/500 pages (umbraco-custom-error-pages).
 ---
 
 # Design Fundamentals

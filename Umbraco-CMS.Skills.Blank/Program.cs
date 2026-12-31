@@ -1,3 +1,5 @@
+using Umbraco.Cms.Core.Notifications;
+using Umbraco_CMS.Skills.Blank.FixtureSite;
 
 WebApplicationBuilder builder = WebApplication.CreateBuilder(args);
 
@@ -11,6 +13,11 @@ builder.CreateUmbracoBuilder()
     .AddWebsite()
     .AddDeliveryApi()
     .AddComposers()
+    // Indexing is suspended while the examples seed content at startup and rebuilt once afterwards.
+    // The resume handler MUST be registered after AddComposers(), where every example registers its
+    // seeder: asynchronous handlers run in registration order. See SeedingIndexSuspension.cs.
+    .AddNotificationHandler<UmbracoApplicationStartedNotification, SuspendIndexingForSeeding>()
+    .AddNotificationAsyncHandler<UmbracoApplicationStartedNotification, ResumeIndexingAfterSeeding>()
     .Build();
 
 WebApplication app = builder.Build();

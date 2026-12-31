@@ -2,40 +2,20 @@
 
 > **Experimental Beta:** This project is an exploration of what's possible with Skills for Umbraco. It's evolving as we learn what works best.
 
-A Claude Code plugin marketplace with skills for Umbraco **content modelling**, **implementation** and **content editing**, plus a committed [reference Umbraco instance](#reference-instance) for validating that skill output actually builds and runs.
+A Claude Code plugin marketplace with skills for Umbraco **implementation** and **content editing**, plus a committed [reference Umbraco instance](#reference-instance) for validating that skill output actually builds and runs.
 
-## Plugins
+## Skills
+
+> **Content modelling skills have moved.** Document types, element types, data types, compositions
+> and content structure now live in their own marketplace,
+> [Umbraco CMS Content Modelling Skills](https://github.com/umbraco/Umbraco-CMS-Content-Modelling-Skills). If you installed
+> `umbraco-cms-content-modelling-skills` from this marketplace, uninstall it and install it from
+> there.
 
 | Plugin | Focus |
 |--------|-------|
-| `umbraco-cms-content-modelling-skills` | Document types, element types, data types, compositions, content structure |
 | `umbraco-cms-implementation-skills` | Site build-out, templates, views, controllers, delivery |
 | `umbraco-cms-content-editing-skills` | Editor work through the CMS Editor MCP: content audits, drafting pages from a brief |
-
-### Content modelling skills
-
-Every content-modelling skill works **requirements-first**: it reads the site, writes the change as
-a markdown requirements doc, stops for your approval, applies it through the
-[Umbraco Developer MCP](https://docs.umbraco.com/umbraco-in-ai/mcp/cms-developer-mcp) (or hands you a
-backoffice walkthrough), then reads the result back. Two hub skills hold the shared rules and
-workflow; the others link into them.
-
-| Skill | What it does |
-|-------|--------------|
-| `umbraco-content-model-conventions` | The rule book: names, aliases, tree, tabs and sorts, compositions, icons, allowed children, templates |
-| `umbraco-content-requirements-documentation` | The requirements doc format, the six-step change workflow, apply via MCP or manually, verify, and the requirements linter |
-| `umbraco-add-page` | One page: its document type, template, SEO composition and parent, plus any block, block area or data type it needs, in one changeset |
-| `umbraco-add-document-type` | The schema of one document type, never a template: a plain type visitors never land on, or the schema of a page, data folder or site settings when another skill calls it |
-| `umbraco-add-listing-page` | A listing page, its item type, the collection view and both templates |
-| `umbraco-add-composition` | One single-concern composition (SEO, sharing, page details) applied to the right types |
-| `umbraco-add-element-type` | One element type: a content element, a repeater item, a settings model or a settings composition |
-| `umbraco-add-block` | One block: the content element, with a settings element when it has style options, a repeater's items, placed in an existing block area |
-| `umbraco-configure-block-editor` | A Block Grid per placement or a Block List per repeater, and the property that uses it |
-| `umbraco-add-data-type` | Reuse or create a data type, pick the editor, name and file it |
-| `umbraco-add-data-folder` | Shared content that is not a page (authors, categories) and the picker pages use |
-| `umbraco-add-site-settings` | The `siteSettings` singleton at the content root |
-| `umbraco-change-document-type` | Change a type that already exists, saying which changes lose content |
-| `umbraco-review-content-model` | Audit a model against the conventions and report, ranked by severity; changes nothing |
 
 ### Implementation skills
 
@@ -46,15 +26,24 @@ workflow; the others link into them.
 | `umbraco-custom-maintenance-page` | Customises the page visitors see while Umbraco runs upgrade migrations |
 | `umbraco-common-pitfalls` | Reference guide to anti-patterns, performance traps and common mistakes |
 | `umbraco-templating` | Templates, partial views, view components, route hijacking and surface-controller forms, with runtime-tested code |
+| `umbraco-routing` | Page URLs and routing: reserved routing properties, redirects and settings, or URL segment providers, content finders and virtual-page routes, with runtime-tested code |
 | `umbraco-configuration` | Tested `appsettings` profiles for production single server, load balanced and Azure App Service |
 | `umbraco-oembed-providers` | Embed (oEmbed) providers in C#: new oEmbed hosts, hosts without oEmbed, replacing a built-in (e.g. youtube-nocookie), registration order |
 | `umbraco-services` | Published cache vs management services, reading content with no request (jobs, notification handlers), custom services and their lifetimes |
+| `umbraco-querying` | Models Builder modes, generating and extending models, and querying published content: traversal, typed queries, tags and UDIs |
 | `umbraco-security-headers` | A Content Security Policy using Umbraco's nonce, with separate backoffice and site policies, plus the other security headers |
 | `umbraco-notifications` | Runs server-side code when Umbraco saves, publishes or deletes content, or raises your own notification, with runtime-tested handlers |
 | `umbraco-security-2fa` | Authenticator-app two-factor authentication for backoffice users and website members, with runtime-tested code |
 | `umbraco-debugging` | Steps into Umbraco's own source with Source Link (Visual Studio, Rider, VS Code), or profiles requests with debug mode and MiniProfiler |
 | `umbraco-security-external-logins` | Single sign-on through Entra ID, Google, Okta and other OpenID Connect providers, for backoffice users or website members, with safe auto-linking and group mapping |
 | `umbraco-design-fundamentals` | Stylesheets and scripts in `wwwroot`, rendering content and media in Razor, and a guided path for a whole design |
+| `umbraco-security` | Entry point for securing a site: HTTPS behind proxies, CORS for headless front ends, user and member login rules, authorization, production hardening; routes CSP, SSO and 2FA to their own skills |
+| `umbraco-hosting` | Hosting on IIS (Hosting Bundle, app pool, permissions, `web.config`) or in Docker (Compose locally, production images, volumes), plus liveness and readiness health probes |
+| `umbraco-installation` | Creates a new project on the version you meant (LTS or latest, pinned), installs it unattended for CI, containers and fresh clones, runs unattended upgrades, and tries nightly builds |
+| `umbraco-content-delivery-api` | Entry point for headless work with the Content Delivery API: routes setup, extending, protected content and CORS to their skills, and triages symptoms such as empty queries, 401s and stale content |
+| `umbraco-delivery-api-setup` | Turns on and queries the Content and Media Delivery API for a headless front end, with runtime-tested sample requests and an external "Save and preview" option |
+| `umbraco-delivery-api-extending` | Custom Delivery API filter, sort and fetch options, property editor output and endpoints, with runtime-tested handlers that index published values and keep member access checks |
+| `umbraco-delivery-api-protected-content` | Member sign-in and server-to-server access to protected Delivery API content, with runtime-tested configuration, a member login path and a token-reusing client |
 
 ### Content editing skills
 
@@ -78,12 +67,8 @@ Add the marketplace:
 /plugin marketplace add umbraco/Umbraco-CMS-Implementation-Skills
 ```
 
-Install the plugins:
+Install the plugin:
 ```bash
-# Content modelling skills
-/plugin install umbraco-cms-content-modelling-skills@umbraco-cms-implementation-marketplace
-
-# Implementation skills
 /plugin install umbraco-cms-implementation-skills@umbraco-cms-implementation-marketplace
 
 # Content editing skills
@@ -201,12 +186,6 @@ runtime counterpart to the LLM-based `umbraco-skill-evaluator`.
 Only the project scaffolding is committed — the runtime SQLite DB and build output are
 `.gitignore`d, and Clean re-installs on first boot.
 
-Content-modelling skills ship markdown rather than code, so their CI gate is three Node scripts
-instead of `dotnet test`: `scripts/check-skill-links.mjs` (every relative link and anchor under
-`plugins/` resolves), `scripts/check-skill-frontmatter.mjs` (skill frontmatter and eval fixtures are
-valid) and the requirements linter in `umbraco-content-requirements-documentation` run against its
-golden and broken fixtures. All three run from the repo root with `node <script>`.
-
 **How it was scaffolded** (via the [Package Script Writer CLI](https://github.com/prjseal/Package-Script-Writer-CLI), the same tool the backoffice skills use — regenerate with this if you ever need to rebuild it from scratch):
 
 ```bash
@@ -266,16 +245,11 @@ backoffice-dependent steps, the `umbraco-reference-instance` authoring skill (in
 
 ```
 Umbraco-CMS-Implementation-Skills/
-├── .claude-plugin/marketplace.json      # Marketplace manifest (lists all three plugins)
+├── .claude-plugin/marketplace.json      # Marketplace manifest (lists implementation and content editing)
 ├── plugins/
-│   ├── content-modelling/               # Content modelling plugin
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/<skill>/              # SKILL.md, references/, evals/ — requirements-first: markdown requirements doc, approve, apply via MCP (no examples/; linted, not compiled)
 │   ├── implementation/                  # Implementation plugin
-│   │   ├── .claude-plugin/plugin.json
-│   │   └── skills/<skill>/
-│   │       ├── SKILL.md, assets/, …      # the skill (assets = the shipped source of truth)
-│   │       └── examples/<approach>/      # per-approach validation project (generated at build time)
+│       ├── .claude-plugin/plugin.json
+│       └── skills/<skill>/              # SKILL.md, references/, assets/ (markdown only), evals/ — Documented tier, no code
 │   └── content-editing/                 # Content editing plugin (editors, CMS Editor MCP)
 │       ├── .claude-plugin/plugin.json
 │       └── skills/<skill>/              # SKILL.md, references/, assets/ (markdown only), evals/ — Documented tier, no code

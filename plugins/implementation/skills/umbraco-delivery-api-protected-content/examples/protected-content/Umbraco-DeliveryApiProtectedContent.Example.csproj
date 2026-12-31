@@ -1,0 +1,23 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <!--
+    VALIDATION-ONLY example project for the umbraco-delivery-api-protected-content skill.
+
+    Loaded by SITE 1 (Umbraco-CMS.Skills, Clean). The skill's assets are projected from assets/ into
+    obj/ at build time (plugins/Directory.Build.props): the C# is compiled and the two appsettings
+    files are embedded, then ExampleHostWiring loads them into DeliveryApiSettings so the host runs
+    with member authorization on. ProtectedContentTests asserts both sign-in flows over HTTP.
+  -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+    <RootNamespace>Umbraco.Skills.Examples.DeliveryApiProtectedContent</RootNamespace>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- The metapackage, for the Delivery API and the member sign-in manager. -->
+    <PackageReference Include="Umbraco.Cms" />
+  </ItemGroup>
+
+</Project>

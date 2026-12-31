@@ -132,8 +132,10 @@ they are.
 The Delivery API reuses the same member scheme. Enable
 `DeliveryApi:MemberAuthorization:AuthorizationCodeFlow` and restart Umbraco. The client then adds
 `identity_provider=UmbracoMembers.<MemberSchemeName>` to the authorize request at
-`/umbraco/delivery/api/v1/security/member/authorize`. For login redirect URLs, CORS and the
-content index rebuild, use the `umbraco-security` skill if it is installed, or the docs page above.
+`/umbraco/delivery/api/v1/security/member/authorize`. For login redirect URLs, tokens and the
+content index rebuild, use the `umbraco-delivery-api-protected-content` skill if it is installed, or
+the docs page above. CORS for the front end's origin, and member-only pages on a Razor site, are in
+the `umbraco-security` skill.
 
 ## Done
 

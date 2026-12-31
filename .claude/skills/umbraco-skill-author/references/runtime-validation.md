@@ -1,13 +1,13 @@
 # Runtime validation (the `dotnet test` gate)
 
 `evals/evals.json` grades whether Claude *writes* the right code. This gate proves the code
-*compiles and serves* — no LLM, no grader, reproducible pass/fail, run on every PR. Both matter and
-neither substitutes for the other: an eval can score full marks on code that doesn't build, and a
-green gate says nothing about whether Claude picks the right approach.
+*compiles and serves* — no LLM, no grader, reproducible pass/fail, run on every PR.
 
-To run it: `dotnet test Umbraco-CMS.Skills.sln`. For booting the site by hand, inspecting its
-content, and debugging failures, see the `umbraco-reference-instance` skill — this file covers only
-what *you* produce as an author.
+To run it, build the solution, then test each host in its own `dotnet test` call, never one
+`dotnet test Umbraco-CMS.Skills.sln`: the commands and the reason are in
+[`umbraco-reference-instance`](../../umbraco-reference-instance/SKILL.md#validate-a-skill-deterministically-the-ci-gate).
+That skill also covers booting the site by hand, inspecting its content and debugging failures;
+this file covers only what *you* produce as an author.
 
 ## What actually gets checked
 
@@ -54,9 +54,8 @@ Two reasons the split exists, and neither is about tidiness:
   naming scheme dodges that.
 
 Because there is one host per approach kind, **a skill may document at most two approaches**. That cap
-is what keeps the host count at two as skills are added. An *approach* is a competing implementation
-of the same feature; deployment scenarios that share one `examples/` project (umbraco-configuration's
-profiles) add no host and are not capped.
+is what keeps the host count at two as skills are added. What counts as an approach is defined in
+[authoring-steps.md Step 1](authoring-steps.md#step-1--clarify-scope).
 
 ## When neither host can boot it: the Bound tier
 
@@ -90,16 +89,14 @@ plugins/<plugin>/skills/<skill>/
     └── ExampleHostWiring.cs                 # only if the skill needs Program.cs/config changes
 ```
 
-No generated files here: they're written into `obj/` during the build. Everything committed in this
-folder is hand-written.
+Everything committed in this folder is hand-written.
 
 Then one `<ProjectReference>` from whichever host the approach targets.
 
 Three things about this layout are load-bearing:
 
 - **One folder per approach.** Two approaches often can't coexist in one host — the sitemap skill's
-  two controllers both map `GET /sitemap.xml`, and only one `IContentLastChanceFinder` can be
-  registered at all (it's a setter). Separate projects let each be compiled even when only one can
+  two controllers both map `GET /sitemap.xml`. Separate projects let each be compiled even when only one can
   be loaded.
 - **Tests live here, but compile elsewhere.** Each test host globs its own fixtures out of
   `**/examples/*/` — `*Tests.cs` into the Clean assembly, `*BlankTests.cs` into the blank one —
@@ -114,9 +111,7 @@ Three things about this layout are load-bearing:
 ## How `.generate.json` works
 
 The generator (`scripts/generate-examples.mjs`) copies your `assets/` files into the example,
-substituting placeholders. `assets/` stays the single source of truth; the committed example is a
-mechanical projection of it, which is what lets the gate prove that *the code users are told to copy*
-is the code that was tested.
+substituting placeholders.
 
 ```json
 {
@@ -135,17 +130,24 @@ is the code that was tested.
 - **`namespace`** — what `<Namespace>` becomes. Required.
 - **`assets`** — which of the skill's asset files this example compiles. Required. List only ONE
   approach's files; mutually exclusive assets in one project give you two endpoints on one route.
+  `.cs` files are compiled; `.cshtml`, `.xml`, `.json`, `.js` and `.http` files are embedded in the
+  example assembly under their bare file name, for the fixture or a migration to read
+  (`plugins/Directory.Build.props`). Any other file type needs adding to that list first, or it is
+  generated and silently left out of the assembly.
 - **`placeholders`** — every *other* `<Token>` your assets carry, mapped to a value that exists in
   the instance. **Miss one and it silently survives into the generated code** as a literal string:
   it still compiles, so nothing complains, and the code can simply never find what it's looking for.
-  You no longer have to catch this by eye — `scripts/generate-examples.mjs` fails the build on any
-  `<Token>` in a string literal or `namespace` declaration that the manifest doesn't declare, and on
-  any declared placeholder no asset uses. It found exactly this bug in the sitemap skill, where an
+  `scripts/generate-examples.mjs` fails the build on any
+  `<Token>` in a string literal or `namespace` declaration that the manifest doesn't declare (every
+  position, in a `.http` file), and on any declared placeholder no asset uses. A token anywhere else,
+  such as a markdown asset or an unquoted value, is substituted but never linted. It found exactly this bug in the sitemap skill, where an
   unmapped `<filterAlias>` had made the hide-from-sitemap filter a permanent no-op.
 - **`requires`** — content the example needs in order to prove anything, asserted by
   `ReferenceContentPreconditionsTests`. A `<Token>` entry is resolved through your own
   `placeholders` map, so an alias is declared once rather than repeated into a test. Omit the key
-  entirely if the skill needs no particular node.
+  entirely if the skill needs no particular node. Only two kinds exist, and both look at the site
+  root's children: `documentTypeAliasAtRoot` and `nodeNameAtRoot`. Content further down the tree
+  can't be declared; have the fixture assert it, and say so in the manifest's `_comment`.
 
 Generation happens automatically during the build. To check a manifest without building, run
 `node scripts/generate-examples.mjs --lint`. Skills whose `assets/` aren't on the current branch are
@@ -165,7 +167,7 @@ harness embeds the projected asset and writes it to the host's content root on
 - `Views/Shared/Components/<Name>/Default.cshtml` for a view component.
 
 Compare contents before writing, so runtime compilation isn't invalidated on every boot.
-`umbraco-templating`'s `examples/render-pipeline/` does this. Two things go with it:
+`umbraco-templating`'s `examples/render-pipeline/` does this. Three things go with it:
 
 - **Ignore what you write.** The blank host's `.gitignore` covers runtime-written views. Add an
   entry for any new folder you write to, or every test run leaves untracked files behind.
@@ -188,6 +190,10 @@ Model it on `SitemapTests.cs` or `CustomErrorPagesTests.cs`. The essentials:
   alone and fails in a full run.
 - Assert what the skill promises, over HTTP: status code, content type, and a marker proving the
   right *content* rendered — not merely that something responded.
+- Assert the traps a reference warns about, not only the working path. If the skill says the docs'
+  syntax is silently ignored, or a disabled feature answers 401, a test that sends that request and
+  expects that result keeps the warning true across Umbraco upgrades. `DeliveryApiSetupTests` does
+  this for the v1 `expand` syntax and the Media and preview 401s.
 - If you mutate content, restore it in a `finally`. Other fixtures share the instance.
 - If you mutate content and then assert on output, wait for the source the code under test actually
   reads before asserting. Umbraco's published cache updates asynchronously, and reading too early

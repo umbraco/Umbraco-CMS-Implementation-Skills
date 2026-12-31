@@ -1,0 +1,19 @@
+{
+  "_comment": "How scripts/generate-examples.mjs builds this example from the skill's assets/. host = clean: the composer registers into DI, and the fixture protects one of Clean's articles. Both appsettings files are loaded into the shared host by ExampleHostWiring (validation-only), so member authorization is ON for every Clean fixture: anonymous requests still see unprotected content exactly as before, and protected items still answer 401. The redirect URLs and the API member are test values that exist nowhere else.",
+  "host": "clean",
+  "namespace": "Umbraco.Skills.Examples.DeliveryApiProtectedContent",
+  "placeholders": {
+    "<LoginRedirectUrl>": "https://front-end.example.test/signin-oidc",
+    "<LogoutRedirectUrl>": "https://front-end.example.test/signed-out",
+    "<ApiClientId>": "skills-example-reader",
+    "<ApiClientSecret>": "skills-example-secret-not-a-real-one",
+    "<ApiMemberUserName>": "skills-example-api-reader",
+    "<MemberLoginPath>": "/skills-example-member-login"
+  },
+  "assets": [
+    "appsettings.MemberSignIn.json",
+    "appsettings.ServerToServer.json",
+    "MemberLoginPathComposer.cs",
+    "DeliveryApiMemberClient.cs"
+  ]
+}

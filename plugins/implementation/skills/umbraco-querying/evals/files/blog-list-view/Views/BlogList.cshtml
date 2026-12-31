@@ -1,0 +1,47 @@
+@inherits Umbraco.Cms.Web.Common.Views.UmbracoViewPage
+@using Umbraco.Cms.Core
+@{
+    Layout = "Master.cshtml";
+
+    // Every blog post on the site, newest first.
+    var posts = Umbraco.ContentAtRoot().First()
+        .Descendants()
+        .Where(x => x.ContentType.Alias == "blogPost")
+        .OrderByDescending(x => x.GetProperty("publishDate"));
+
+    // The "featured author" picker (Content Picker) on this page.
+    var authorUdi = Model.Value<string>("featuredAuthor");
+    IPublishedContent? author = null;
+    if (UdiParser.TryParse(authorUdi, out GuidUdi? udi))
+    {
+        author = Umbraco.Content(udi.Guid);
+    }
+}
+
+<h1>@Model.Name</h1>
+
+@if (Model.Parent != null)
+{
+    <a href="@Model.Parent.Url(PublishedUrlProvider)">Back to @Model.Parent.Name</a>
+}
+
+@if (author != null)
+{
+    <p>Featured author: @author.Name</p>
+}
+
+<p>@posts.Count() posts</p>
+<ul>
+    @foreach (var post in posts)
+    {
+        <li><a href="@post.Url()">@post.Name</a></li>
+    }
+</ul>
+
+<h2>In other languages</h2>
+<ul>
+    @foreach (var page in Model.ChildrenForAllCultures)
+    {
+        <li>@page.Name</li>
+    }
+</ul>

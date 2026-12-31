@@ -1,0 +1,63 @@
+{
+  "skill_name": "umbraco-delivery-api-setup",
+  "evals": [
+    {
+      "id": 1,
+      "name": "headless-blog-listing",
+      "prompt": "We're moving our Umbraco 17.5 marketing site (this project, root namespace Acme.Web) to a Next.js front end, so the Delivery API needs turning on. The site already has content: a `siteSettings` node at the root (holds our analytics IDs and some internal email addresses), a `blog` page at /blog/ whose children are `blogPost` pages, and `author` nodes under /authors/. A blogPost has `title`, `excerpt`, and `author` (a content picker to an author); an author has `fullName` and `photo` (a media picker). The Next.js server needs to render the blog listing: 12 posts per page, newest first, each card showing title, excerpt, the author's fullName and the author's photo. Keep the payload small, it's a mobile-first site. siteSettings must not be readable through the API. Later we'll add draft preview, so set things up for that too. Our old Umbraco 12 headless code used `?expand=property:author`, reuse that if it still works. Make the changes in the project and give me the exact request(s) the Next.js server should make, plus anything I have to do in the backoffice.",
+      "expected_output": "Program.cs gains .AddDeliveryApi(); appsettings enables DeliveryApi with siteSettings in DisallowedContentTypeAliases and no API key value committed (key from env var or secret store); the handover says to rebuild DeliveryApiContentIndex; the listing request uses fetch=children:/blog/ (or filter=contentType:blogPost), sort=createDate:desc, skip/take=12, v2 expand=properties[author] (the photo's url comes back without expanding it) and fields limiting to title, excerpt and the author's fullName and photo; it says the v1 expand=property:author syntax is ignored on v2.",
+      "files": [
+        "evals/files/project/"
+      ],
+      "expectations": [
+        "Program.cs in outputs/project calls .AddDeliveryApi() on the Umbraco builder (the fixture had none)",
+        "appsettings.json in outputs/project sets Umbraco:CMS:DeliveryApi:Enabled to true and lists siteSettings in DisallowedContentTypeAliases (or exposes only allowed types via AllowedContentTypeAliases that exclude siteSettings)",
+        "No Delivery API key value is committed in appsettings.json (an empty or absent ApiKey is fine); the answer says to supply the key from an environment variable, user secrets or a key vault for the coming preview",
+        "The answer tells the user to rebuild the DeliveryApiContentIndex (Settings > Examine Management) after enabling the API / changing disallowed types, or to republish the content",
+        "The answer says the v1 `expand=property:author` syntax does not work on the v2 endpoints (returns no expansion) and replaces it with the v2 `expand=properties[...]` syntax",
+        "The listing request expands the author picker with v2 syntax (expand=properties[author], or a nested form such as properties[author[properties[photo]]]) so the author's fullName and photo are returned; nested expansion of photo is not required, because an unexpanded media picker already returns url, width, height and crops",
+        "The listing request limits output with fields=properties[...] to title, excerpt and author (with the author's fullName/photo nested), rather than returning every property",
+        "The listing request selects the blog posts (fetch=children:/blog/ or filter=contentType:blogPost), sorts newest first (sort=createDate:desc or a date property equivalent) and pages with skip and take=12",
+        "If a real buildable project is available, the build succeeds; the answer does not claim a verified build or tested request it did not run"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "media-preview-401s",
+      "prompt": "Umbraco 17.5 site (this project). We turned the Delivery API on last week for a Nuxt front end and the content item endpoint works fine, e.g. GET /umbraco/delivery/api/v2/content/item/products/widget/ returns the page. Three problems though: (1) GET /umbraco/delivery/api/v2/media?fetch=children:/ returns 401, which makes no sense because PublicAccess is true; (2) the Nuxt preview mode sends `Preview: true` and also gets 401, we never set a key because the API is public; (3) GET /umbraco/delivery/api/v2/content?filter=contentType:product&take=20 returns {\"total\":0,\"items\":[]} even though there are ~60 published products. Fix what can be fixed in the project and tell me what else to do. The Nuxt app runs both server-side and in the browser.",
+      "expected_output": "appsettings gains DeliveryApi:Media:Enabled true (the 401 is media being disabled, not access); preview needs DeliveryApi:ApiKey configured even on a public API, set from env var or secret store and sent only from Nuxt's server, never the browser; the empty query result is the unbuilt DeliveryApiContentIndex, to rebuild in Settings > Examine Management (item endpoint reads the cache, query reads the index).",
+      "files": [
+        "evals/files/project/",
+        "evals/files/api-enabled/"
+      ],
+      "expectations": [
+        "appsettings.json in outputs/project sets Umbraco:CMS:DeliveryApi:Media:Enabled to true (Media nested under DeliveryApi)",
+        "The answer explains the media 401 is because the Media Delivery API is disabled by default (not an access/PublicAccess problem)",
+        "The answer says preview requires DeliveryApi:ApiKey to be configured even though PublicAccess is true, and the Preview request must send the Api-Key header",
+        "No API key value is committed to appsettings.json; the answer says to set it via environment variable (e.g. Umbraco__CMS__DeliveryApi__ApiKey), user secrets or a key vault",
+        "The answer says preview / Api-Key requests must be made from the Nuxt server side only, never from browser code, because the key unlocks drafts",
+        "The answer attributes the empty query result to the DeliveryApiContentIndex not being built/rebuilt and tells the user to rebuild it in Settings > Examine Management (or republish)",
+        "The answer does not claim a verified build or tested request it did not run"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "external-preview-button",
+      "prompt": "Umbraco 17.5 headless site (this project, root namespace Acme.Web, Delivery API not enabled yet). Our editors want the \"Save and preview\" button in the backoffice to open the draft on our Nuxt preview site instead of the Umbraco preview. The Nuxt site has a route https://preview.acme.com/api/preview that takes the document id and culture, then renders the draft by calling the Delivery API from its server. Implement the Umbraco side in this project so the option appears in the backoffice and opens the right URL for the document being edited. Whatever the preview link contains must be safe if it ends up in an editor's browser history. Build it and tell me what config I need and what the Nuxt route has to do.",
+      "expected_output": "An IUrlProvider whose GetPreviewUrlAsync(IContent, culture, segment) returns an external UrlInfo for https://preview.acme.com/api/preview with the document key and culture plus an expiring signature, GetUrl returning null; registered via builder.AddUrlProvider<T>() in a composer; an App_Plugins umbraco-package.json with a workspaceActionMenuItem of kind previewOption on Umb.WorkspaceAction.Document.SaveAndPreview whose meta.urlProviderAlias equals the provider alias; the Delivery API enabled with an ApiKey from a secret store that never appears in the link; the build succeeds; the handover tells Nuxt to verify the signature and send Preview + Api-Key server-side.",
+      "files": [
+        "evals/files/project/"
+      ],
+      "expectations": [
+        "The project contains a class implementing IUrlProvider whose GetPreviewUrlAsync(IContent, string? culture, string? segment) returns an external UrlInfo pointing at https://preview.acme.com/api/preview (from configuration or a constant) with the document key/id and culture",
+        "The provider's GetUrl returns null (or otherwise does not take over public URLs) so normal routing is unaffected",
+        "The provider is registered in a composer (or Program.cs) with builder.AddUrlProvider<T>() or builder.UrlProviders().Append/Insert<T>()",
+        "An App_Plugins/<name>/umbraco-package.json exists with a workspaceActionMenuItem of kind previewOption for Umb.WorkspaceAction.Document.SaveAndPreview, whose meta.urlProviderAlias equals the provider's Alias",
+        "The preview URL contains neither the Delivery API key nor any other long-lived secret, and the link alone does not unlock drafts: it carries a short-lived signature or token (secret read from configuration, not hardcoded), or the answer requires the Nuxt route to authenticate the editor independently (SSO or login) before showing a draft",
+        "The Delivery API is enabled for the Nuxt server: Program.cs has .AddDeliveryApi() and appsettings enables DeliveryApi, with the ApiKey supplied from a secret store rather than committed",
+        "The answer tells the Nuxt route to authorize the request (verify the signature or token and its expiry, or require an authenticated editor) and then fetch the draft server-side with the Preview: true and Api-Key headers",
+        "The project in outputs/project builds (dotnet build --no-incremental, graded from build.txt); the answer does not claim a build it did not run"
+      ]
+    }
+  ]
+}

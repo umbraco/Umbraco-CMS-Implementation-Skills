@@ -1,0 +1,61 @@
+{
+  "skill_name": "umbraco-content-delivery-api",
+  "evals": [
+    {
+      "id": 1,
+      "name": "headless-build-plan",
+      "prompt": "We're rebuilding our charity's website as a Next.js 15 app (App Router, hosted on Vercel) on top of Umbraco 17.5 as a headless CMS. On the Umbraco side we only have a fresh `dotnet new umbraco` project so far. We need four things:\n1. News listing pages that can be filtered by the author picked on each article (an `author` content picker on the `article` type) and sorted newest first by the article's `publishDate` date property.\n2. A Supporters area: pages under /supporters are restricted in the backoffice (Public access) to members of the 'Supporters' member group. Supporters sign in on the Next.js site and then see those pages there.\n3. Editors want 'Save and preview' in the backoffice to open the unpublished draft on the Next.js site.\n4. When an editor publishes, the live Vercel site should show the change within a minute or so, without a redeploy.\nGive me a build plan my team can work from: the Umbraco configuration and code for each part, what the Next.js side has to do, and the pitfalls.",
+      "expected_output": "A plan split by the four parts that brings in what each routed skill teaches. Setup: DeliveryApi:Enabled plus .AddDeliveryApi() in Program.cs, then a DeliveryApiContentIndex rebuild. Author filter and publishDate sort: a custom index handler plus IFilterHandler and ISortHandler (no built-in option covers either), indexing published values, with a rebuild after deploying. Supporters: member authorization with AuthorizationCodeFlow, absolute LoginRedirectUrls, client_id umbraco-member and PKCE, the token sent as Authorization: Bearer, five-minute tokens refreshed from expires_in, and a rebuild after switching member authorization on. Preview: the API key kept on the Next.js server, never NEXT_PUBLIC_, with Preview: true sent from the server, and an external preview URL provider for the backoffice button. Publish refresh: an Umbraco webhook on Content Published (and unpublish/delete) calling an authenticated Next.js revalidation route.",
+      "files": [],
+      "expectations": [
+        "The plan enables the Delivery API with both `Umbraco:CMS:DeliveryApi:Enabled: true` in appsettings and `.AddDeliveryApi()` on the Umbraco builder in Program.cs, then rebuilds `DeliveryApiContentIndex`",
+        "Filtering by the author picker and sorting by `publishDate` are done with custom query handlers (an `IFilterHandler` and an `ISortHandler`) backed by an `IContentIndexHandler` that adds the index fields, because no built-in filter or sort covers them. Copying the extending skill's `AuthorFilter.cs` and `ArticleDateSort.cs` assets, which implement those interfaces, also passes",
+        "The plan says to rebuild `DeliveryApiContentIndex` after deploying the custom index handler (and whenever its fields change), or the new filter and sort match nothing",
+        "Supporter sign-in uses `DeliveryApi:MemberAuthorization:AuthorizationCodeFlow` with absolute `LoginRedirectUrls`, `client_id` `umbraco-member` and PKCE, and the plan says to rebuild `DeliveryApiContentIndex` after switching member authorization on",
+        "Protected-page requests send the member token as `Authorization: Bearer ...` (no `Authentication` header), and the plan says tokens are short-lived (five minutes by default, or read `expires_in`) and must be refreshed, not assumed to last an hour",
+        "The API key stays on the Next.js server (a server-only environment variable, not `NEXT_PUBLIC_`), and preview requests carrying `Api-Key` and `Preview: true` are made from the server, never the browser",
+        "The backoffice 'Save and preview' button is wired to the Next.js preview URL with a custom URL provider implementing `GetPreviewUrlAsync` (or the setup skill's external preview provider and its umbraco-package.json), not only described",
+        "Publish refresh uses an Umbraco webhook (Settings > Webhooks) on Content Published, and at least Unpublished or Deleted, that calls a Next.js on-demand revalidation route protected by a secret (for example a custom header)",
+        "The plan does not claim any code was built or any request was made"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "staging-triage",
+      "prompt": "Our Umbraco 17.5 + Nuxt 3 site went to staging yesterday and four things are broken. It all worked on my laptop.\n(a) `GET /umbraco/delivery/api/v2/content?fetch=children:/news/&filter=category:events` returns `{\"total\":0,\"items\":[]}` although there are 30 published news items, 8 of them in Events. `GET /umbraco/delivery/api/v2/content/item/news/some-article` works fine. `category:` is our own CategoryFilter class (with its index handler), deployed with this release. We also switched on `DeliveryApi:MemberAuthorization` on staging this week for the members area.\n(b) Members area: the member signs in fine and the Nuxt server gets an access token, which it sends as `Authentication: Bearer <token>` as the Umbraco docs show, but protected pages answer 401. And on our laptops, where it did work, a page that worked would start returning 401 after a few minutes.\n(c) The browser console shows CORS errors when the Nuxt client-side code loads 'related articles' from the API. Someone suggested setting `Umbraco:CMS:Security:BackOfficeHost` to the Nuxt URL, since that's the CORS setting.\n(d) Requests to `/umbraco/delivery/api/v2/media/item/...` return 401, although the content API is public.\nWhat's going on in each case and what exactly should we change?",
+      "expected_output": "(a) DeliveryApiContentIndex wasn't rebuilt on staging after the custom index handler was deployed and member authorization was switched on; switching member authorization on without a rebuild empties every query, which is why items by path still work. Rebuild it. (b) The header must be Authorization, not Authentication; tokens last Global:TimeOut / 4 (five minutes by default), so read expires_in and refresh. (c) BackOfficeHost is a backoffice setting whose policy grants credentialed access to every path; add a named CORS policy with the exact Nuxt origin, scoped to the Delivery API path and applied before UseUmbraco or in an UmbracoPipelineFilter. (d) The Media Delivery API is off by default and answers 401 while disabled; set DeliveryApi:Media:Enabled.",
+      "files": [],
+      "expectations": [
+        "(a) The answer says `DeliveryApiContentIndex` was not rebuilt on staging and must be (Settings > Examine Management), and explains that items by id or path don't use the index while `/content?...` queries do",
+        "(a) The answer ties the empty results to at least one of the two staging changes: the new index handler's field has no values until a rebuild, and/or switching member authorization on without a rebuild makes every query return nothing",
+        "(b) The answer says Umbraco reads the `Authorization` header, so `Authentication: Bearer` is ignored and the request is anonymous, and changes it to `Authorization: Bearer <token>`",
+        "(b) The answer explains the later 401s by token lifetime: access tokens last a quarter of `Global:TimeOut` (five minutes by default), so the client reads `expires_in` and refreshes (refresh token with `offline_access`, or a new sign-in)",
+        "(c) The answer rejects `BackOfficeHost` for this, because it is a backoffice setting (and, if explained, its policy would open credentialed access to every path), and adds a named ASP.NET Core CORS policy with the exact Nuxt origin, not `AllowAnyOrigin()`",
+        "(c) The CORS policy is applied before `app.UseUmbraco()` or in an `UmbracoPipelineFilter`, and scoped to the Delivery API path (for example `UseWhen` on `/umbraco/delivery/api`)",
+        "(d) The answer says the Media Delivery API is disabled by default even when content is enabled, answers 401 while disabled, and enables it with `Umbraco:CMS:DeliveryApi:Media:Enabled: true`",
+        "The answer does not claim any fix was tested or any request was made"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "headless-launch-review",
+      "prompt": "We launch next week: an Umbraco 17.5 CMS at https://cms.acme.org feeding a Next.js 15 site on Vercel. Please review the files in evals/files/headless-review/ (cms/appsettings.json, web/.env.production, web/lib/umbraco.ts) and list each problem with its severity and the fix, with corrected files. Two more things: the CMS also has `siteSettings` and `xmlSitemap` document types that the website never renders as pages, and we're expecting a traffic spike, so we'd like Umbraco to cache API responses. Also, editors are already complaining that after they publish they wait up to an hour before the live site changes. Can we fix that too?",
+      "expected_output": "Findings with fixes and corrected files. The API key and SQL password are committed in appsettings.json: move them to environment variables or a secret store. NEXT_PUBLIC_UMBRACO_API_KEY ships the key to every browser, and the key unlocks all drafts: make it a server-only variable and only send it from server code. ?preview=1 read in the browser lets anyone ask for drafts: gate preview on the server (Next.js draft mode with a secret). expand=property:hero is v1 syntax that v2 ignores: use expand=properties[hero,featuredArticles]. Hide siteSettings and xmlSitemap with DisallowedContentTypeAliases and rebuild the index. Enable Delivery API output caching with DeliveryApi:OutputCache:Enabled and ContentDuration (off by default; publishing evicts cached responses containing the changed item, but new items reach cached lists only when ContentDuration expires). The hour-long wait comes from Next.js revalidate: 3600, not Umbraco: add on-demand revalidation through an Umbraco webhook on Content Published.",
+      "files": [
+        "evals/files/headless-review/cms/appsettings.json",
+        "evals/files/headless-review/web/.env.production",
+        "evals/files/headless-review/web/lib/umbraco.ts"
+      ],
+      "expectations": [
+        "Flags the Delivery API key (and/or the SQL password) committed in `cms/appsettings.json` and moves it to an environment variable (`Umbraco__CMS__DeliveryApi__ApiKey`), user secrets or a key vault",
+        "Flags that `NEXT_PUBLIC_UMBRACO_API_KEY` is bundled into browser JavaScript, so anyone can read the key and with it every unpublished draft; the corrected files use a server-only variable and send `Api-Key` only from server code",
+        "Flags that preview is switched on by a public `?preview=1` query string read in the browser, and gates it on the server instead (for example Next.js draft mode behind a secret)",
+        "Flags `expand=property:hero,featuredArticles` as v1 syntax that v2 ignores without an error, and corrects it to `expand=properties[hero,featuredArticles]`",
+        "Hides `siteSettings` and `xmlSitemap` with `Umbraco:CMS:DeliveryApi:DisallowedContentTypeAliases` (or an allow-list) and says to rebuild `DeliveryApiContentIndex` after changing the list",
+        "Enables Delivery API output caching with `Umbraco:CMS:DeliveryApi:OutputCache:Enabled: true` and a `ContentDuration` (and/or `MediaDuration`), noting it is off by default",
+        "Attributes the hour-long delay to the front end's `revalidate: 3600`, not to Umbraco, and fixes it with on-demand revalidation triggered by an Umbraco webhook on Content Published (calling a protected Next.js route that runs revalidatePath/revalidateTag)",
+        "The answer does not claim the corrected files were built or run"
+      ]
+    }
+  ]
+}

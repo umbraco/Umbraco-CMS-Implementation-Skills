@@ -11,7 +11,7 @@ description: >
   snippet (`IHtmlString`, `Html.Partial`, `Members.`), or a page 404s after adding a template.
   SKIP: headless / Content Delivery API front-ends; backoffice extensions and Management API
   controllers; custom routes outside the content tree or `IContentFinder`; ModelsBuilder
-  configuration; member login/registration; non-Umbraco projects or Umbraco < 17.
+  (umbraco-querying); member login/registration; non-Umbraco projects or Umbraco < 17.
 ---
 
 # Templating
@@ -57,6 +57,9 @@ Finish every building block with a build and a request to a page that exercises 
   Don't change the user's `ModelsMode` or rewrite their views to make the Razor build pass.
 
 If no runnable project is available, say so rather than claiming it works.
+
+A headless front end reading the Delivery API is the `umbraco-delivery-api-setup` skill, not this
+one.
 
 ## Version compatibility
 

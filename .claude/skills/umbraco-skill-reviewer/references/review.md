@@ -113,7 +113,9 @@ even if it's the wrong tool for the skill's case.
   ```bash
   curl -sL "<url>" | head -c 2000 | grep -qi 'page not found' && echo "DEAD: <url>"
   ```
-- Relative links to sibling skills point at files that exist on `main`.
+- Other skills are named, not linked: no `../<skill>/` path. A reference file in another skill is
+  given by its path from that skill's root (`umbraco-security` → `references/cors.md`), and that
+  file exists on `main`.
 - The skill doesn't contradict a merged sibling on the same topic (grep the other skills for the
   APIs it names).
 
@@ -121,7 +123,8 @@ even if it's the wrong tool for the skill's case.
 
 - Each expectation matches what the skill now teaches: if the skill calls something "usually too
   early", an expectation that accepts it should say when it's right, and the skill should too.
-- Expectations are checkable from the run's files, `build.txt` and `boot.txt`/`probe.json`.
+- Expectations are checkable from the run's files, `build.txt` or `razor-build.txt` (whichever the
+  skill's `evals/README.md` names), and `boot.txt`/`probe.json`.
 - Fixtures build, and boot if the evals rely on a running site ([verify.md](verify.md)).
 
 ## Write the findings down before fixing

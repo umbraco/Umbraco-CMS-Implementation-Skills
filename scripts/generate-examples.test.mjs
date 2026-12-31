@@ -129,6 +129,21 @@ test("ignores XML element names written in prose", () => {
   assert.equal(status, 0);
 });
 
+test("checks every position in a .http request file, not only string literals", () => {
+  const root = makeTree(
+    skillTree({
+      assets: { "requests.http": "### List\nGET {{host}}/api?filter=contentType:<alias>\nStart-Item: <root>\n" },
+      body: { namespace: "N", placeholders: { "<alias>": "a" }, assets: ["requests.http"] },
+    }),
+  );
+  const { status, output } = checkCapturing(path.join(root, SKILL, "examples/a/.generate.json"), [
+    path.join(root, SKILL, "assets/requests.http"),
+  ]);
+  assert.equal(status, 1);
+  assert.doesNotMatch(output, /<alias>/);
+  assert.match(output, /requests\.http:3 carries <root>/);
+});
+
 test("rejects a declared placeholder that no asset uses", () => {
   const root = makeTree(
     skillTree({

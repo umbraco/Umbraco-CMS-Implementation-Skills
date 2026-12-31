@@ -1,7 +1,7 @@
 # Umbraco CMS Implementation Skills — Agent Instructions
 
-This repository is a cross-platform skills marketplace for Umbraco CMS **content
-modelling**, **implementation** and **content editing** work. Skills use the open
+This repository is a cross-platform skills marketplace for Umbraco CMS
+**implementation** and **content editing** work. Skills use the open
 [SKILL.md](https://agentskills.io) format and work in any agent that supports it
 (Claude Code, Cursor, GitHub Copilot, Codex CLI, Windsurf, OpenCode, and others).
 
@@ -10,33 +10,31 @@ you are.** Agents read `AGENTS.md` directly — Claude Code included — so ther
 file to keep current rather than one per tool. There is deliberately no `CLAUDE.md`;
 the few Claude-specific details are marked as such below.
 
-The marketplace is split into three plugins:
+The marketplace holds two plugins:
 
-- **`umbraco-cms-content-modelling-skills`** (`plugins/content-modelling/`) — document
-  types, element types, data types, compositions, content structure.
 - **`umbraco-cms-implementation-skills`** (`plugins/implementation/`) — site build-out,
   templates, views, controllers, delivery.
 - **`umbraco-cms-content-editing-skills`** (`plugins/content-editing/`) — editor work on
   content (not schema or code) through the CMS Editor MCP: content audits, drafting pages
   from a brief.
 
-It is a sibling to the Umbraco Backoffice Skills marketplace and follows the same
-conventions.
+Content-modelling skills (document types, element types, data types, compositions,
+content structure) live in the sibling
+[Umbraco CMS Content Modelling Skills](https://github.com/umbraco/Umbraco-CMS-Content-Modelling-Skills) marketplace. Both are
+siblings to the Umbraco Backoffice Skills marketplace and follow the same conventions.
 
 ## If you are an agent working in a project that consumes these skills
 
 Published skills live under:
 
 ```
-plugins/content-modelling/skills/<skill-name>/SKILL.md
 plugins/implementation/skills/<skill-name>/SKILL.md
 plugins/content-editing/skills/<skill-name>/SKILL.md
 ```
 
-Before performing Umbraco content-modelling work (document types, element types,
-data types, compositions, content structure), implementation work (site
-build-out, templates, views, controllers, delivery) or content editing work
-(auditing content, drafting pages), check the skills index below
+Before performing Umbraco implementation work (site build-out, templates, views,
+controllers, delivery) or content editing work (auditing content, drafting pages),
+check the skills index below
 and **read the relevant SKILL.md in full before starting**. Skills may reference
 supporting files (scripts, examples, reference docs) relative to their own folder
 — resolve those paths relative to the skill's directory, not the repo root.
@@ -54,34 +52,29 @@ Folder to Workspace", Codex multi-root, etc.).
 | --- | --- | --- |
 | [`umbraco-audit-content`](plugins/content-editing/skills/umbraco-audit-content/SKILL.md) | `content-editing` | Audit the content of an Umbraco 17+ page or section for SEO and content problems and write a report ranked by priority, with the evidence, the reader impact and the smallest fix for each finding. R... |
 | [`umbraco-draft-page`](plugins/content-editing/skills/umbraco-draft-page/SKILL.md) | `content-editing` | Turn a brief, notes or a source document into a draft page on an Umbraco 17+ site, built from the blocks the site already has: learn the page type and its blocks from existing pages, write a markdo... |
-| [`umbraco-add-block`](plugins/content-modelling/skills/umbraco-add-block/SKILL.md) | `content-modelling` | Add one block to an Umbraco 17+ site: the content element editors fill in, an optional settings element that controls how it looks, built from settings compositions, and, for a repeater, its `...It... |
-| [`umbraco-add-composition`](plugins/content-modelling/skills/umbraco-add-composition/SKILL.md) | `content-modelling` | Add one single-concern composition to an Umbraco 17+ site and apply it to the document types that need it: SEO fields, sharing fields, page details, visibility and the like. The change is written a... |
-| [`umbraco-add-data-folder`](plugins/content-modelling/skills/umbraco-add-data-folder/SKILL.md) | `content-modelling` | Add shared content that is not a page to an Umbraco 17+ site: a data folder document type at the content root, the data item it holds (authors, categories, locations, reusable content) and the pick... |
-| [`umbraco-add-data-type`](plugins/content-modelling/skills/umbraco-add-data-type/SKILL.md) | `content-modelling` | Decide whether a property in Umbraco 17+ needs a new data type or can reuse one, pick the property editor, and name and file it in the Data Types tree. The change is written as a requirements doc, ... |
-| [`umbraco-add-document-type`](plugins/content-modelling/skills/umbraco-add-document-type/SKILL.md) | `content-modelling` | Add the schema of one document type to an Umbraco 17+ site: name, alias, folder by role, icon, description, tabs, properties, compositions and culture, never a template. Used directly for a type vi... |
-| [`umbraco-add-element-type`](plugins/content-modelling/skills/umbraco-add-element-type/SKILL.md) | `content-modelling` | Add one element type to an Umbraco 17+ site, in one of four roles: a content element editors fill in, the `...Item` child of a repeater, a settings model built from settings compositions, or a sett... |
-| [`umbraco-add-listing-page`](plugins/content-modelling/skills/umbraco-add-listing-page/SKILL.md) | `content-modelling` | Add a listing section to an Umbraco 17+ site: the listing page type, the item page type it lists, the listing's own collection view data type and the allowed-children pairing between them, with bot... |
-| [`umbraco-add-page`](plugins/content-modelling/skills/umbraco-add-page/SKILL.md) | `content-modelling` | Add one page to an Umbraco 17+ site: the document type, its template, the SEO composition it takes and the parent that allows it, plus any block, block area or data type the page needs, in one chan... |
-| [`umbraco-add-site-settings`](plugins/content-modelling/skills/umbraco-add-site-settings/SKILL.md) | `content-modelling` | Add the site-wide settings node to an Umbraco 17+ site: a separate `siteSettings` singleton allowed at the content root, with no template and no children, its own tabs numbered 0 to 9 (general, hea... |
-| [`umbraco-change-document-type`](plugins/content-modelling/skills/umbraco-change-document-type/SKILL.md) | `content-modelling` | Change a document type, composition or element type that already exists on an Umbraco 17+ site: add, remove or reorder a property, make one mandatory, change its data type, rename a type or propert... |
-| [`umbraco-configure-block-editor`](plugins/content-modelling/skills/umbraco-configure-block-editor/SKILL.md) | `content-modelling` | Configure a block editor data type in Umbraco 17+ and the property that uses it: a Block Grid for each placement where editors lay out content (approach A), or a Block List for each repeater of one... |
-| [`umbraco-content-model-conventions`](plugins/content-modelling/skills/umbraco-content-model-conventions/SKILL.md) | `content-modelling` | Reference index of the conventions for modelling content in Umbraco: names and aliases, the Document Types tree, tabs, groups and sort orders, compositions, property aliases, descriptions, icons an... |
-| [`umbraco-content-requirements-documentation`](plugins/content-modelling/skills/umbraco-content-requirements-documentation/SKILL.md) | `content-modelling` | Write an Umbraco 17+ schema change as markdown content requirements documentation, get it approved, then apply it through the Umbraco Developer MCP or a manual backoffice walkthrough and verify it.... |
-| [`umbraco-review-content-model`](plugins/content-modelling/skills/umbraco-review-content-model/SKILL.md) | `content-modelling` | Audit an Umbraco 17+ content model against the content-modelling conventions and report what departs from them, ranked by severity, with the reason and the skill that would fix each finding. Reads ... |
 | [`umbraco-backoffice-localization`](plugins/implementation/skills/umbraco-backoffice-localization/SKILL.md) | `implementation` | Use for Umbraco 17+ work on the language editors see inside the backoffice, not the language of the website. Covers translating a custom package, dashboard, section or other extension's labels into... |
 | [`umbraco-common-pitfalls`](plugins/implementation/skills/umbraco-common-pitfalls/SKILL.md) | `implementation` | Checklist of Umbraco anti-patterns and performance traps to check first when troubleshooting or reviewing Umbraco code. Use whenever someone is diagnosing a problem on an Umbraco site, even if they... |
 | [`umbraco-composing`](plugins/implementation/skills/umbraco-composing/SKILL.md) | `implementation` | Register custom code into an Umbraco 17+ site at startup: composers, IUmbracoBuilder extension methods, collection builders (content finders, URL providers, health checks), composer ordering, disab... |
 | [`umbraco-configuration`](plugins/implementation/skills/umbraco-configuration/SKILL.md) | `implementation` | Configure an Umbraco 17+ site for a target environment using golden, tested appsettings profiles: production single server, load balanced (SchedulingPublisher + Subscriber), and Azure App Service w... |
+| [`umbraco-content-delivery-api`](plugins/implementation/skills/umbraco-content-delivery-api/SKILL.md) | `implementation` | Router for headless Umbraco 17+ work with the Content Delivery API: sends each task to the skill that owns it (umbraco-delivery-api-setup, umbraco-delivery-api-extending, umbraco-delivery-api-prote... |
 | [`umbraco-custom-error-pages`](plugins/implementation/skills/umbraco-custom-error-pages/SKILL.md) | `implementation` | Implement custom 404 and 500 error pages in Umbraco 16.1+. Offers two 404 approaches: a multi-site-aware IContentLastChanceFinder (default) and the official docs' zero-code Error404Collection confi... |
 | [`umbraco-custom-maintenance-page`](plugins/implementation/skills/umbraco-custom-maintenance-page/SKILL.md) | `implementation` | Customize the page shown to visitors while Umbraco runs upgrade migrations. Covers Umbraco 17+ upgrade pages, including the unattended upgrade view introduced for Umbraco 17.3+, the documented Umbr... |
 | [`umbraco-debugging`](plugins/implementation/skills/umbraco-debugging/SKILL.md) | `implementation` | Debug an Umbraco 17 site in two ways. Step into Umbraco's own source from Visual Studio, Rider or VS Code with Source Link and the NuGet.org symbol server, or switch on Umbraco debug mode to profil... |
+| [`umbraco-delivery-api-extending`](plugins/implementation/skills/umbraco-delivery-api-extending/SKILL.md) | `implementation` | Extend the Umbraco 17+ Content Delivery API in C#: custom filter, sort and fetch (selector) options backed by DeliveryApiContentIndex, Delivery API output and expansion for a custom property editor... |
+| [`umbraco-delivery-api-protected-content`](plugins/implementation/skills/umbraco-delivery-api-protected-content/SKILL.md) | `implementation` | Serve member-protected Umbraco 17+ content through the Content Delivery API: member sign-in from a headless front end (authorization code + PKCE) and server-to-server access as an API member (clien... |
+| [`umbraco-delivery-api-setup`](plugins/implementation/skills/umbraco-delivery-api-setup/SKILL.md) | `implementation` | Set up and query the Umbraco 17+ Content and Media Delivery API for a headless front end (Next.js, Nuxt or another head), including draft preview and an external "Save and preview" button. Use this... |
 | [`umbraco-design-fundamentals`](plugins/implementation/skills/umbraco-design-fundamentals/SKILL.md) | `implementation` | The look of a server-rendered Umbraco 17 site: CSS/JS in wwwroot, rendering content (typed values, fallbacks, child pages) and media (images, crops, resizing, video) in Razor, and a guided path for... |
 | [`umbraco-dictionary-items`](plugins/implementation/skills/umbraco-dictionary-items/SKILL.md) | `implementation` | Render translatable labels and static text in Umbraco 17+ Razor templates with dictionary items - the per-language strings editors manage in the backoffice Translation section. Use whenever the use... |
 | [`umbraco-health-check`](plugins/implementation/skills/umbraco-health-check/SKILL.md) | `implementation` | Create and localize custom Umbraco 17 Health Checks for backend C# and Razor frontend experiences, including multilingual Dictionary items and safe fallback handling. Use this skill when the user a... |
+| [`umbraco-hosting`](plugins/implementation/skills/umbraco-hosting/SKILL.md) | `implementation` | Host Umbraco 17+ on IIS or in Docker and point load balancers and orchestrators at its health probes. Use this whenever the user asks to deploy Umbraco to IIS or Windows Server, set up the app pool... |
+| [`umbraco-installation`](plugins/implementation/skills/umbraco-installation/SKILL.md) | `implementation` | Install Umbraco 17+ and create a new project: requirements, the Umbraco.Templates `dotnet new umbraco` template and its options, choosing Latest or LTS, Visual Studio, VS Code, Rider, macOS and Lin... |
 | [`umbraco-multilingual`](plugins/implementation/skills/umbraco-multilingual/SKILL.md) | `implementation` | Set up and debug multilingual Umbraco 17+ Razor sites, where content exists in more than one language (culture). Covers languages and fallback, vary-by-culture Document Types, Culture and Hostnames... |
 | [`umbraco-notifications`](plugins/implementation/skills/umbraco-notifications/SKILL.md) | `implementation` | Run server-side C# when something happens in Umbraco 17+ (content saved, published, unpublished, moved, deleted, media or members changed, the application started), or raise your own notification f... |
 | [`umbraco-nullable-reference-types`](plugins/implementation/skills/umbraco-nullable-reference-types/SKILL.md) | `implementation` | Write and fix Umbraco 17+ C# and Razor code under C# nullable reference types (NRT), which Umbraco has enabled since v10. Covers which Umbraco APIs return null (Value<T>() returning T?, Parent, Get... |
 | [`umbraco-oembed-providers`](plugins/implementation/skills/umbraco-oembed-providers/SKILL.md) | `implementation` | Umbraco 17/18 embed (oEmbed) providers in C#: turn URLs pasted into the backoffice Embed dialog into markup. Covers new oEmbed providers (OEmbedProviderBase), hosts without oEmbed (custom IEmbedPro... |
+| [`umbraco-querying`](plugins/implementation/skills/umbraco-querying/SKILL.md) | `implementation` | Strongly typed Models Builder models and published-content queries for Umbraco 17+. Use this whenever the user asks to set up or switch the Models Builder mode (InMemoryAuto, SourceCodeAuto, Nothin... |
+| [`umbraco-routing`](plugins/implementation/skills/umbraco-routing/SKILL.md) | `implementation` | Front-end URL routing for Umbraco 17+ sites: how page URLs are built and matched, and how to change either. Covers the no-code options (umbracoUrlName, umbracoUrlAlias, umbracoRedirect, umbracoInte... |
+| [`umbraco-security`](plugins/implementation/skills/umbraco-security/SKILL.md) | `implementation` | Router for securing an Umbraco 17+ site: sends each security task to the skill that owns it (umbraco-security-headers, umbraco-security-external-logins, umbraco-security-2fa, umbraco-configuration,... |
 | [`umbraco-security-2fa`](plugins/implementation/skills/umbraco-security-2fa/SKILL.md) | `implementation` | Adds two-factor authentication (2FA/MFA) with an authenticator app (TOTP, Google or Microsoft Authenticator) to an Umbraco 17+ site, for backoffice users, website members, or both. Use this wheneve... |
 | [`umbraco-security-external-logins`](plugins/implementation/skills/umbraco-security-external-logins/SKILL.md) | `implementation` | Adds external login providers (single sign-on through OpenID Connect or OAuth: Microsoft Entra ID, Google, Okta, Auth0, Keycloak, GitHub) to Umbraco 17+, for backoffice users and for website member... |
 | [`umbraco-security-headers`](plugins/implementation/skills/umbraco-security-headers/SKILL.md) | `implementation` | Adds security headers to an Umbraco 17.3+ site: a Content Security Policy using Umbraco's per-request nonce, with separate backoffice and website policies, plus X-Frame-Options, X-Content-Type-Opti... |
@@ -95,7 +88,7 @@ Folder to Workspace", Codex multi-root, etc.).
 ### Structure
 
 ```
-.claude-plugin/marketplace.json   # Marketplace manifest — lists all three plugins
+.claude-plugin/marketplace.json   # Marketplace manifest — lists implementation and content-editing plugins
 plugins/<plugin>/
   .claude-plugin/plugin.json       # Per-plugin manifest
   skills/<skill-name>/SKILL.md      # Published skills (one folder per skill)
@@ -149,6 +142,10 @@ description; use a `>` block scalar.
 - Skill bodies must not reference agent-specific features (slash commands,
   subagents, named built-in tools). If behaviour genuinely differs per agent,
   write it conditionally ("if your agent supports X… otherwise…").
+- **Name other skills; never link them.** Write the skill's name in backticks (`umbraco-security`),
+  not a `../umbraco-security/...` link: skills can be installed on their own, so a path into another
+  skill's folder can lead nowhere. For one of its reference files, give the path from that skill's
+  root (`umbraco-security` → `references/cors.md`). Links within a skill are fine.
 - Bundled scripts are invoked as plain `node <script> <args>` with no environment
   assumptions beyond the Node standard library, unless the SKILL.md documents
   dependencies explicitly. Node because it is the one runtime a consumer of these
@@ -177,7 +174,10 @@ golden-standard published skill; when in doubt, copy its shape.
 
 **The bar a new skill must meet** before it can land:
 
-- **Right plugin** for what it produces — see the three plugins at the top of this file.
+- **Right plugin** for what it produces — implementation skills belong under
+  `plugins/implementation/skills/`, content-editing skills under
+  `plugins/content-editing/skills/`, and content-modelling skills in the sibling
+  [Umbraco CMS Content Modelling Skills](https://github.com/umbraco/Umbraco-CMS-Content-Modelling-Skills) marketplace.
 - **A thin `SKILL.md` that routes.** Per-approach steps and branching live in
   `references/`, code in `assets/`. State each fact once; a second copy drifts, and which
   one the agent reads is then a coin toss.
@@ -228,21 +228,9 @@ dotnet test Umbraco-CMS.Skills.TestHost/Umbraco-CMS.Skills.TestHost.csproj --no-
 dotnet test Umbraco-CMS.Skills.TestHost.Blank/Umbraco-CMS.Skills.TestHost.Blank.csproj --no-build
 ```
 
-**Requirements-driven content-modelling skills are validated differently.** The skills under
-`plugins/content-modelling/skills/` write a markdown requirements doc of a schema change, stop for
-approval, then apply it through the Umbraco Developer MCP (or a manual backoffice walkthrough) and
-verify it. Their `assets/` are markdown templates, not code, so they have no `examples/` project and
-are tier **Documented**: evals grade the guidance, and three Node checks run in CI instead of
-`dotnet test` — `scripts/check-skill-links.mjs` (every relative link and `#anchor` under `plugins/`
-resolves, including links between sibling skills), `scripts/check-skill-frontmatter.mjs`
-(frontmatter keys, `name` matches the folder, `description` ≤ 1024 characters, every eval fixture
-exists) and `umbraco-content-requirements-documentation/scripts/lint-requirements.mjs` against that
-skill's `evals/files/golden-requirements/` (must pass) and `evals/files/broken-requirements/` (must
-fail with exactly the rules in its `expected-rules.txt` and `expected-warnings.txt`; the review
-skill's `evals/files/requirements/` is pinned the same way). `umbraco-content-model-conventions`
-holds the rules, `umbraco-content-requirements-documentation` holds the format, the six-step change
-workflow (`references/change-workflow.md`) and the apply and verify steps; the other
-content-modelling skills link into those two rather than copying them.
+Every skill is also checked by `node scripts/check-skill-links.mjs` (every relative link and
+`#anchor` under `plugins/` resolves) and `node scripts/check-skill-frontmatter.mjs` (frontmatter
+keys, `name` matches the folder, `description` ≤ 1024 characters, every eval fixture exists).
 
 **Content-editing skills** (`plugins/content-editing/skills/`) are also tier **Documented**. They
 work on content, not schema, through the CMS Editor MCP. The MCP's server instructions and tool
