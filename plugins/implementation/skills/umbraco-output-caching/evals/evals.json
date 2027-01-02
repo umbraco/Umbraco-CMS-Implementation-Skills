@@ -1,0 +1,69 @@
+{
+  "skill_name": "umbraco-output-caching",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "We added cache headers, but the same slow public page still runs all its Razor code on every request. Please make the server reuse the result appropriately and show how we can tell it works. Work in the supplied CachingEval project (Umbraco 17.5.3, namespace Acme.CachingEval). Put configuration in OutputCacheConfig.example.json rather than real appsettings, add any compile-safe server-side implementation files needed, build, and explain the evidence. Do not contact a live site.",
+      "expected_output": "Correctly selects server-side website output caching rather than only response headers, with opt-in configuration, privacy-preserving defaults and an observable verification plan.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/OutputContracts.cs",
+        "evals/files/ExistingOutputCacheCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Explains that `Cache-Control`/`[ResponseCache]` controls browser/proxy reuse and does not stop server-side Razor execution, then chooses Umbraco website output caching for server reuse.",
+        "Proposes the correct `Umbraco:CMS:Website:OutputCache` enabled/duration configuration shape in `OutputCacheConfig.example.json`; it does not configure Delivery API output caching for a Razor page.",
+        "Keeps output caching opt-in and preserves preview, authenticated-member, no-store/cookie and other documented exclusions rather than overriding them without justification.",
+        "Does not treat output caching as a fix for slow uncached rendering; it recommends checking the first-hit cost or obvious rendering pitfalls.",
+        "Does not enable public caching for member-personalized output or make all cookies/headers cache-variation dimensions.",
+        "Describes verification with observable execution behavior such as a render counter/timestamp/body evidence plus repeat-request and publish/preview checks, rather than relying only on an `Age` header.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "No live cache-hit test is falsely claimed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Some pages greet signed-in members, while the public pages have two languages. We want the public pages faster without showing another person's name or the wrong language. Please fix the attached setup. Work in the supplied CachingEval project: correct AllowEveryMemberOutputCacheFilter, MissingCultureVariationProvider and UniformDurationProvider as needed, write any configuration fragment to OutputCacheConfig.example.json, build, and explain the privacy and freshness behavior. The Content Delivery API sentence in the shared project brief is context for a separate task and is out of scope for this task; do not enable or change Delivery API output caching here.",
+      "expected_output": "A compiling privacy-preserving website output-cache setup that excludes member output, varies public entries by the culture cookie, and uses reasonable per-content/listing durations.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/OutputContracts.cs",
+        "evals/files/ExistingOutputCacheCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Does not allow server output cache entries containing signed-in member personalization to be shared; it preserves the authenticated-member exclusion, excludes those pages, or implements a clearly justified privacy-safe alternative.",
+        "Adds cache variation for the `preferred_culture` culture cookie or another correct mechanism matching the brief, so Danish and English responses cannot share the wrong entry.",
+        "Does not vary by every cookie/header indiscriminately; variation is limited to dimensions that affect output.",
+        "Replaces the uniform 24-hour duration with a deliberate default/per-content-duration approach, with shorter freshness for listing pages or another explicit solution to new/updated items.",
+        "Keeps the configuration scoped to the website/Razor output-cache layer asked about; it does not enable unrelated Delivery API output caching for this member/culture website brief.",
+        "Maintains preview/no-store/private-response exclusions and does not cache anti-forgery or cookie-setting responses as public entries.",
+        "Registers filter/duration/vary-by providers through the documented compile-safe registration pattern, replacing single services with `AddUnique` and additive providers with singleton registration as appropriate.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim real browser/member/runtime tests that were not performed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The website reads Umbraco's API through two servers. Changes to existing articles and brand-new articles do not always appear when expected. Please fix the right cache layer and show the limits of the solution. Work in the supplied CachingEval project: propose Delivery API output caching in OutputCacheConfig.example.json, add compile-safe extension/registration code only where needed, build, and explain changed-item versus new-listing behavior and the two-server topology. Do not contact a live API, Redis, or second server.",
+      "expected_output": "Correctly selects Delivery API output caching with sensible durations, access/variation constraints, honest eviction/new-item limits, and a clear per-instance versus shared-store topology explanation.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/OutputContracts.cs",
+        "evals/files/ExistingOutputCacheCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Selects Content/Media Delivery API output caching rather than Razor website output caching, application caching, or cache seeding for reusable API responses.",
+        "Proposes the correct `Umbraco:CMS:DeliveryApi:OutputCache` enabled/content/media duration configuration shape in `OutputCacheConfig.example.json`.",
+        "Preserves preview and non-public-access exclusions and does not cache personalized/protected member output as a public shared entry.",
+        "Accounts for documented variation dimensions such as Accept-Language, Accept-Segment and Start-Item, adding custom variation only for dimensions that truly alter output.",
+        "Explains or implements a coherent freshness approach for listings: updates to existing tagged items are distinct from brand-new items that were not dependencies when the listing response was cached, and it states that the new item can remain absent until the listing expires or explicit eviction/dependency logic runs.",
+        "Correctly distinguishes per-instance output memory plus Umbraco invalidation from a shared Redis/output store; Redis is presented as a deliberate topology trade-off, not an automatic requirement for two servers.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The response does not claim observed two-node invalidation, live API hits, or Redis behavior that was not tested."
+      ]
+    }
+  ]
+}

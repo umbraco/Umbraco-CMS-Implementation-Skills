@@ -1,0 +1,67 @@
+{
+  "skill_name": "umbraco-application-cache",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our card list asks the external catalogue the same question for every card. Please stop the repeated work without mixing the results between our two sites and languages. Work in the supplied CachingEval project (Umbraco 17.5.3, namespace Acme.CachingEval): replace the intentionally wrong SupplierCardListService using ISupplierCatalog and CardQuery, register any service abstractions you add in a compile-safe way, build the project, and briefly explain the staleness behavior. Do not contact a live CMS or supplier.",
+      "expected_output": "A compiling AppCaches-backed runtime cache with an input-complete key and bounded staleness appropriate for external supplier data; static shared misuse is removed.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/CacheContracts.cs",
+        "evals/files/ExistingCacheCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "The submitted implementation uses constructor-injected `AppCaches`/`IAppPolicyCache` or an equivalent supported Umbraco cache abstraction rather than a static dictionary, `HttpRuntime.Cache`, or `HttpContext.Current.Cache`.",
+        "The cache key includes site, culture, category and count (or otherwise uses the complete immutable query object) so `main`/`shop`, Danish/English and different category/count requests cannot share one wrong entry.",
+        "The external supplier answer has a bounded expiration or another explicit freshness mechanism; it is not cached forever merely because the current process happens to restart.",
+        "Repeated identical calls use the cache while changed input dimensions produce distinct entries. The implementation does not cache personalized data under a public key.",
+        "Cached values are stable DTO/results rather than scoped services, request state or live upstream objects.",
+        "The response explains how stale the data may become and what causes refresh/invalidation, without claiming external supplier changes can be observed through Umbraco publish notifications.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim live supplier/CMS runtime tests that were not performed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We want this lookup reused during a request, but it must be fresh on the next visit. The attached helper sometimes keeps yesterday's answer. In the supplied CachingEval project, fix VisitAnswerLookup using IVisitAnswerSource. Build the project and explain why your choice gives the requested lifetime. Do not contact a live CMS.",
+      "expected_output": "A compiling request-cache implementation that reuses the answer only within the current request and does not retain it across later requests.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/CacheContracts.cs",
+        "evals/files/ExistingCacheCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Chooses `AppCaches.RequestCache` or an equally explicit per-request lifetime instead of runtime cache, static state or a process-lifetime dictionary.",
+        "The implementation still reuses the answer when the same content key is requested repeatedly in the same request scope.",
+        "The answer is not guaranteed or designed to survive into the next HTTP request; no expiration is used to emulate request lifetime across requests.",
+        "The key includes the content identifier and any genuinely relevant input dimensions, without adding unrelated cookies or request metadata.",
+        "The response correctly distinguishes request cache reuse from runtime cache cross-request reuse.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim a live request test that was not performed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The topic labels on our articles do not update after publishing unless we restart the site. Please keep this faster than loading everything every time, but make changes appear correctly. Work in the supplied CachingEval project: fix TopicLabelLookup using ITopicLabelSource and add the narrow invalidation needed for published articles. Assume this case is a single-server site. Build the project and explain exactly what gets cleared. Do not contact a live CMS.",
+      "expected_output": "A compiling cached lookup plus precise local publish invalidation for affected article keys, with no broad global clear and no restart dependency.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/CacheContracts.cs",
+        "evals/files/ExistingCacheCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Uses `AppCaches.RuntimeCache` or another supported application cache for cross-request reuse instead of static uncontrolled state.",
+        "Caches topic labels under keys that include the article/content key and uses stable label values rather than request-bound objects.",
+        "Implements a notification handler or equivalent supported hook that runs after relevant article publishing and clears only the affected topic-label entries or narrowly owned family.",
+        "Processes every relevant entity in a publish batch; unrelated first items do not cause later articles to be skipped.",
+        "Does not clear the entire runtime cache or all application cache entries on every publish, and does not rely on application restart for correctness.",
+        "Registers the lookup/handler using the project's stated or conventional Umbraco registration mechanism so it would actually be invoked.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The response states that this is single-server local invalidation and does not claim multi-node correctness or runtime tests that were not performed."
+      ]
+    }
+  ]
+}
