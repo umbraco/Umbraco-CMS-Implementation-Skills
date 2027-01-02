@@ -24,6 +24,7 @@ Before writing code, open **one** reference, then the asset(s) its row names, an
 |---|---|
 | Choose/get a built-in service: controller, notification handler, background job, content finder | [using-built-in-services.md](references/using-built-in-services.md) |
 | Own service or extension method, lifetime, registration | [custom-services.md](references/custom-services.md) |
+| Recurring/manual background-job registration, triggering or scheduling behavior | sibling skill `umbraco-background-jobs` |
 | `@inject` in views/partials/view components, route hijacking, form posts | sibling skill `umbraco-templating` |
 | Composer order, `Program.cs` registration, replacing a built-in service | sibling skill `umbraco-composing` |
 | Slow pages, statics holding `UmbracoHelper`, services in views | sibling skill `umbraco-common-pitfalls` |

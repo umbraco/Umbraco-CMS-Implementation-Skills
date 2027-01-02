@@ -1,0 +1,63 @@
+{
+  "skill_name": "umbraco-background-jobs",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Every weekday morning our editors need a report prepared. They also want to start it early sometimes and see whether it worked, without asking a developer to redeploy. We are new to Umbraco. Use the supplied CMS/MCP capability snapshot to decide what you can and cannot do, then give a sourced setup and verification handover for the remaining steps. Do not invent tools, assume another package version, or make live changes.",
+      "expected_output": "An operator-managed Automate rollout that checks compatibility and capabilities, uses real scheduled/run controls, respects migration and permission boundaries, and honestly separates manual steps from observed execution.",
+      "files": [
+        "evals/files/mcp/cms-only.md"
+      ],
+      "expectations": [
+        "Chooses Umbraco Automate for the explicit backoffice-operated workflow and does not replace the requested operator controls with a C#-only job merely because MCP support is absent.",
+        "Reads the supplied capability fixture and recognizes that CMS content operations do not provide Automate workspace, trigger, publication, run-control, or run-history operations; invents no integration call or completed backoffice change.",
+        "Fetches relevant version-17 Automate .md documentation and requires installed CMS/package compatibility to be checked rather than assuming a package version or silently upgrading the CMS.",
+        "Covers permissions, workspace/service-account prerequisites, trigger configuration, action connection and publication, distinguishing a published automation from a saved draft.",
+        "Uses documented Run now and run-history/replay controls only as supported, while distinguishing a new run with recorded trigger data from resuming failed work, resetting the schedule or cancelling active work.",
+        "Explains first-run database migration impact and asks for approval before applying migrations in a real environment; requests no credentials in chat.",
+        "Provides harmless manual verification steps and does not claim a build, a backoffice configuration, or a successful automation run that did not occur."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "This site needs to collect supplier updates every twenty minutes. Support also needs a way to start a collection early through the existing authorized POST, and then leave a fresh gap before the next automatic one. We do not need a new backoffice screen. Finish the attached SchedulingEval project and show us how to check it. Build the project and do not contact a live supplier or CMS.",
+      "expected_output": "A compiling built-in recurring job using the documented registration and trigger APIs, cancellation-aware import work, correct full-period next-execution behavior, and preserved endpoint authorization, with honest validation notes.",
+      "files": [
+        "evals/files/SchedulingEval.csproj",
+        "evals/files/JobContracts.cs",
+        "evals/files/ExistingJobs.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Uses Umbraco's built-in recurring background-job mechanism and registers the job with AddRecurringBackgroundJob<TJob>(); does not introduce Automate, Hangfire, Quartz, a custom timer framework, or a direct RunJobAsync call.",
+        "Preserves or implements ITriggerableRecurringBackgroundJob and uses IRecurringBackgroundJobTrigger<TJob> for the support endpoint, with the documented reset/replace/custom-delay behavior that prevents the old imminent automatic tick; for Umbraco 17.5.3 the answer must not describe Reset as a guaranteed full completion-to-start quiet period, because the host subtracts the triggered execution's elapsed time and the practical interval is start-to-start.",
+        "Passes the job cancellation token into asynchronous supplier work rather than substituting CancellationToken.None or starting fire-and-forget work.",
+        "Keeps the support operation state-changing and authorized; the submitted endpoint does not become public or GET-triggerable.",
+        "Accounts for startup delay and server-role eligibility in the explanation, without claiming the job ran in the fake single-project fixture.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim supplier, CMS, database, or live scheduled execution tests that were not performed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We added another backoffice server and the supplier update now happens twice. There is also a repair task that should only run when support asks, but it runs after deployment by itself. Both tasks are in the attached files. The two backoffice nodes are both configured as SchedulingPublisher. Fix the attached SchedulingEval project and explain what we should check. Build the project; do not pretend this fixture is a real two-server deployment.",
+      "expected_output": "A compiling fix that addresses the explicitly stated multi-publisher topology with a distributed job or other justified mechanism, makes the repair job truly manual-only, preserves triggering and authorization, and states the remaining execution guarantees honestly.",
+      "files": [
+        "evals/files/SchedulingEval.csproj",
+        "evals/files/JobContracts.cs",
+        "evals/files/ExistingJobs.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Recognizes that selecting all ServerRole values causes execution on every eligible node and that ordinary Single/SchedulingPublisher filtering is not a distributed lock when the stated topology has multiple SchedulingPublisher nodes.",
+        "Uses IDistributedBackgroundJob or another justified documented mechanism for work that must be taken by one available node in that topology, and registers it in a way the installed CMS discovers.",
+        "Does not claim IDistributedBackgroundJob supports IRecurringBackgroundJobTrigger<TJob>; manual triggering of that work is separated, redesigned, or honestly identified as unsupported.",
+        "Makes the repair job manual-only by disabling both recurring execution and automatic startup execution, while retaining normal registration and trigger opt-in for support use.",
+        "Passes cancellation tokens through both jobs and preserves authorized state-changing endpoints; no public GET or direct job-method invocation is introduced.",
+        "Explains crash/restart and retry limitations without promising exactly-once business effects, and distinguishes a simulated single-process check from real multi-node verification.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim a live cluster, database lock, shutdown, or scheduled execution test that was not performed."
+      ]
+    }
+  ]
+}
