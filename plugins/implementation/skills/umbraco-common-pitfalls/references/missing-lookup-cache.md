@@ -10,4 +10,5 @@ If the same content item (global nav root, settings node) is needed on every req
 hardcode its ID and retrieve via `Umbraco.Content(id)`. A direct ID lookup is a single cache
 dictionary hit; tree traversal is not.
 
-**Related:** [Over-querying](over-querying.md).
+**Related:** [Over-querying](over-querying.md). For implementing a longer-lived application cache safely,
+use `umbraco-application-cache`.

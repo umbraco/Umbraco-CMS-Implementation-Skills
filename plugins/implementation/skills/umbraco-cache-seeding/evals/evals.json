@@ -1,0 +1,69 @@
+{
+  "skill_name": "umbraco-cache-seeding",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "After a restart, the first visitor to the home page waits longer. We only need the home page and a few important sections ready early. Please set this up without loading our whole site. Work in the supplied CachingEval project (Umbraco 17.5.3, namespace Acme.CachingEval). Use the keys in ProjectBrief/SeedContracts, replace the unbounded provider if needed, add registration, and put any proposed built-in settings in SeedingConfig.example.json rather than editing real appsettings. Build the project and explain the trade-off. Do not contact a live CMS.",
+      "expected_output": "A compiling bounded document seeding implementation selecting home plus intentionally bounded priority section keys, registered correctly, with honest startup cost and no whole-tree crawl.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/SeedContracts.cs",
+        "evals/files/ExistingSeedCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Uses published-cache seeding (`IDocumentSeedKeyProvider` or documented built-in seed settings) rather than output caching, application caching, or an HTTP crawler.",
+        "Selects the home page and only the stated priority section/direct-child scope; it does not recursively seed every descendant or the whole document tree, and it accounts for built-in breadth-first/content-type providers being unioned with custom keys when an exact bounded set is required.",
+        "Uses navigation-key services or documented built-in selection rather than loading the full content tree through management services merely to discover keys.",
+        "Keeps the selection bounded and explains the startup cost/memory trade-off in terms of number of seeded items.",
+        "Registers a custom provider compile-safely when one is used, or writes a correct `Umbraco:CMS:Cache` configuration fragment to `SeedingConfig.example.json` when built-in settings suffice.",
+        "Explains that seeding warms published document cache entries, not rendered HTML or complete server output.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim startup timing measurements that were not performed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our warm-up works after deployment, but pages editors create later are not included. Can you explain the actual behavior and make a sensible plan for this site? Use the supplied CachingEval project and brief. Adjust the bounded provider/configuration if appropriate, build any code you change, and be precise about what does and does not happen without a restart.",
+      "expected_output": "Accurate startup-snapshot semantics plus a bounded operational plan: updated seeded content stays fresh, newly matching content joins provider selection after restart, and no misleading dynamic promise is made.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/SeedContracts.cs",
+        "evals/files/ExistingSeedCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "States that seed key provider results are calculated/cached at startup, so newly created matching content is not part of that original seed-key set until restart.",
+        "Distinguishes seed-key membership from published-cache population in Umbraco 17.5.3: a newly published non-seeded item may still have its cache entry written by publish cache-refresh processing, while seed membership affects startup preloading, seed-entry duration and reseeding after a full cache clear.",
+        "Does not claim a newly created matching item automatically joins the published-cache seed-key set without restart, and also does not falsely claim it must remain uncached until restart.",
+        "Does not claim output caching, a publish handler, or a crawler automatically adds newly created items to the published-cache seed-key set without evidence and a deliberate implementation.",
+        "Proposes a practical bounded plan appropriate to the brief, such as accepting normal publish/lazy cache behavior until scheduled restarts or narrowing/restarting deliberately, rather than seeding the entire tree.",
+        "If code/configuration is changed, it remains bounded to the brief's priority sections and avoids loading the whole tree just to choose keys.",
+        "Explains the operational trade-off honestly and does not present seeding as a guarantee that every request is fast.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "No live startup or CMS test is falsely claimed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "This 17.5.3 site has a large document and media tree. We tried warming everything and startup became much worse. Please limit it to the attached priority branch and explain the trade-offs. Implement document seeding for home plus direct children of the landing section and media seeding for direct children of the priority media folder. Register the providers, build the supplied CachingEval project, and mention any settings only in SeedingConfig.example.json. Do not use newer-version features.",
+      "expected_output": "Compiling bounded document and media seed key providers using navigation keys, direct-child scope, correct registration, and no 17.6-only cache features.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/SeedContracts.cs",
+        "evals/files/ExistingSeedCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Implements or correctly uses separate `IDocumentSeedKeyProvider` and `IMediaSeedKeyProvider` contracts returning `ISet<Guid>`.",
+        "Uses `IDocumentNavigationQueryService` and `IMediaNavigationQueryService` or equivalent supported navigation-key APIs rather than loading entire content/media trees to select keys.",
+        "Includes the specified roots where appropriate and limits selection to direct children of the priority branches; no unbounded recursive walk remains, and unwanted built-in breadth-first/content-type seed contributions are neutralized or explicitly accounted for.",
+        "Registers both providers compile-safely using the host project's Umbraco registration pattern or a clearly callable extension/composer.",
+        "Explains batch size/count trade-offs accurately if settings are proposed, without treating batch size as a limit on how many items are selected.",
+        "Does not use or recommend `MaximumLocalCacheItems`, the bounded L0 package, cache-size reporting, or other 17.6-only features for this 17.5.3 site.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim measured startup behavior."
+      ]
+    }
+  ]
+}

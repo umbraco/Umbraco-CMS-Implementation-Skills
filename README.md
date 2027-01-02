@@ -18,6 +18,11 @@ A Claude Code plugin marketplace with skills for Umbraco **implementation** (sit
 | `umbraco-custom-error-pages` | Custom 404 and 500 pages, via a last-chance content finder or the `Error404Collection` config |
 | `umbraco-custom-maintenance-page` | Customises the page visitors see while Umbraco runs upgrade migrations |
 | `umbraco-common-pitfalls` | Reference guide to anti-patterns, performance traps and common mistakes |
+| `umbraco-caching` | Chooses the right Umbraco cache layer: application values, distributed invalidation, startup seeding or complete output responses |
+| `umbraco-application-cache` | Caches expensive C# values with `AppCaches`, safe keys, lifetimes and local invalidation |
+| `umbraco-distributed-cache` | Keeps custom cached values correct across load-balanced Umbraco servers with cache refreshers and `DistributedCache` |
+| `umbraco-cache-seeding` | Warms selected published documents and media at startup without seeding the whole tree |
+| `umbraco-output-caching` | Reuses Razor or Delivery API responses safely, plus browser/proxy response-cache guidance |
 | `umbraco-templating` | Templates, partial views, view components, route hijacking and surface-controller forms, with runtime-tested code |
 | `umbraco-routing` | Page URLs and routing: reserved routing properties, redirects and settings, or URL segment providers, content finders and virtual-page routes, with runtime-tested code |
 | `umbraco-configuration` | Tested `appsettings` profiles for production single server, load balanced and Azure App Service |

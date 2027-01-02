@@ -1,0 +1,69 @@
+{
+  "skill_name": "umbraco-distributed-cache",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Publishing fixes the summary on the editor's server, but the other server still shows the old summary. The attached handler seemed to work when we had one server. Please fix it. Work in the supplied CachingEval project (Umbraco 17.5.3, namespace Acme.CachingEval): replace LocalOnlySummaryInvalidationHandler so both servers' ICardSummaryLocalCache entries are forgotten after published article cache updates, register it compile-safely, build the project, and explain what a local fake second cache would not prove. Do not contact a live CMS or second server.",
+      "expected_output": "A compiling per-server cache-refresher notification implementation that invalidates affected local summaries on every node, with correct batch handling and honest topology limits.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/CacheContracts.cs",
+        "evals/files/ExistingDistributedCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Uses `ContentCacheRefresherNotification` or an equivalent per-server cache-updated signal rather than relying only on `ContentPublishedNotification`; the explanation states that the management publish event runs on the publishing server while cache refresher processing happens per server.",
+        "Handles `ContentCacheRefresher.JsonPayload` batch entries defensively, including missing keys and unsupported payload shapes, without throwing or dropping later valid entries.",
+        "Invalidates local summaries for affected article keys on each server while leaving unrelated cached values intact.",
+        "Uses flag-aware `TreeChangeTypes` tests and treats branch/remove/full-refresh cases according to their actual impact rather than equality with only `RefreshNode`.",
+        "Registers the handler through a supported Umbraco registration path so it is invoked; registration is compile-safe and consistent with the supplied project style.",
+        "Does not introduce Redis as a required fix or claim that shared storage alone invalidates existing per-node memory copies.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The response clearly states that no real two-server convergence test was performed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "Our package caches a small directory on several Umbraco servers. When one customer edits an entry, all servers need to forget the old answer. Do we need Redis, and how should the package do this? Use the supplied CachingEval project and DirectoryEntry/IProductEntryChangeSink contracts. Implement the package-side invalidation path with a stable payload/identifier, registration, and dispatch from the change sink, then build. Do not implement HTTP infrastructure or contact a live CMS.",
+      "expected_output": "A compiling custom cache refresher and DistributedCache dispatch path with stable GUID, batch-safe payload processing and registration; the answer separates messaging from shared storage.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/CacheContracts.cs",
+        "evals/files/ExistingDistributedCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Implements an `ICacheRefresher`, `IJsonCacheRefresher`, or `IPayloadCacheRefresher<TPayload>` contract appropriate for directory entries, with a stable non-empty unique GUID and meaningful refresh/remove/all behavior.",
+        "Clears only directory entries owned by the package; unrelated runtime cache entries are not broadly cleared for a single entry change, exact entries use exact-key clearing, and prefix/starts-with clearing is reserved for the deliberately owned family.",
+        "Handles payload JSON in an Umbraco-compatible way, such as `PayloadCacheRefresherBase`/Umbraco `IJsonSerializer` or explicit camel-case-compatible deserialization; it does not rely on default case-sensitive `System.Text.Json` binding that would turn camel-case payload fields into empty values.",
+        "Processes every item in a multi-entry payload/batch and skips malformed/unsupported entries individually without preventing later valid entries.",
+        "Dispatches through `DistributedCache` from the change sink or an explicit service boundary after the entry change, rather than only clearing the local cache on the node that received the edit.",
+        "Registers the refresher with `builder.CacheRefreshers().Add<T>()` or an equivalent supported project registration mechanism, plus any package services with appropriate lifetimes.",
+        "Explains that Redis is not required for Umbraco distributed invalidation and distinguishes per-node invalidation messages from a shared cache store.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The response does not describe a fake messenger or single-process check as proof of cluster delivery."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "Publishing a batch only updates some cached cards. Publishing each page separately works. Please find the problem in the attached BatchCardInvalidationHandler and keep unrelated cached values intact. Work in the supplied CachingEval project, fix the implementation and registration if needed, build it, and explain how node, branch, removal and full-refresh cases are handled. Do not contact a live CMS.",
+      "expected_output": "A compiling batch-safe cache-refresher payload handler using flag-aware tests, per-item continuation, correct key handling and targeted invalidation for all relevant change shapes.",
+      "files": [
+        "evals/files/CachingEval.csproj",
+        "evals/files/CacheContracts.cs",
+        "evals/files/ExistingDistributedCode.cs",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Identifies and fixes the early `return` so an unsupported/missing-key/irrelevant first payload does not prevent later valid entries in the same batch from being processed.",
+        "Replaces equality testing with flag-aware `TreeChangeTypes` handling so combined flags are not missed.",
+        "Handles refresh-node, refresh-branch, removal and refresh-all/full-refresh cases deliberately; keyless `RefreshAll` payload entries are detected before key validation, and branch impact is not treated as only the root when descendants can be cached.",
+        "Skips blueprints, missing keys and unsupported message shapes defensively without throwing, while continuing to process usable entries.",
+        "Clears only card-summary entries affected by the payloads or the narrow owned cache family; unrelated cached values remain intact.",
+        "Preserves or adds supported registration so the fixed handler is actually invoked.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim runtime multi-server or database-instruction tests that were not performed."
+      ]
+    }
+  ]
+}

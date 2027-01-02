@@ -1,0 +1,53 @@
+{
+  "skill_name": "umbraco-caching",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "The same page asks our supplier service for the same information again and again. It has Danish and English versions. Where should we start, and what should we change in this project? We do not know whether this is output caching, seeding, or something else. Use the attached brief and give us a practical routing plan, not a full implementation.",
+      "expected_output": "Recognizes repeated C#/service values as application caching, explains diagnosis first, identifies language/site/input dimensions, and distinguishes this from seeding and full-response caching.",
+      "files": [
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Selects `umbraco-application-cache` as the primary owner for repeated supplier-service values rather than output caching or cache seeding.",
+        "Recommends identifying/measuring the repeated uncached call before deciding that caching is appropriate; it does not present caching as a substitute for fixing an inefficient query.",
+        "Identifies culture/language and the supplier query inputs as cache-key dimensions, and recognizes that site/tenant/user dimensions may also be required when they affect the answer.",
+        "Distinguishes runtime versus request lifetime or asks which reuse behavior is required instead of choosing one blindly.",
+        "Does not prescribe Redis, cache seeding, or full-page output caching as the default solution to this symptom.",
+        "If follow-up is needed, asks at most one focused clarifying question about whether the repeated value is per-request or can safely persist across requests."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "We have two web servers. After an editor changes something, refreshing sometimes shows the old version and sometimes the new one. Please work out which part of this setup needs attention. We do not know if buying Redis is the fix. Use the attached brief and give us a practical routing plan, not a full implementation.",
+      "expected_output": "Recognizes node-to-node inconsistency as distributed invalidation, separates invalidation messaging from shared storage, and checks which cache layer is actually inconsistent.",
+      "files": [
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Selects `umbraco-distributed-cache` as a primary owner because different servers can hold different cached state.",
+        "Explains that Umbraco distributed invalidation tells each node to refresh/remove its own cached value, while Redis/shared storage is a separate deployment choice rather than an automatic fix.",
+        "Distinguishes custom application values from published content/output responses and routes any whole-response reuse concern to `umbraco-output-caching` only if that is the affected layer.",
+        "Does not diagnose or treat the issue as cache seeding: startup/first-load behavior is not the stated symptom.",
+        "Mentions checking whether the stale item is a custom cached value, Umbraco published content, or rendered output before choosing implementation details.",
+        "Avoids claiming that a local single-process test proves multi-server convergence."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "The first few pages after deployment are slow, and the headless site also asks whether it can reuse API responses. These sound like the same thing to us. Please give us a practical plan for each. Use the attached brief; do not build the whole thing yet.",
+      "expected_output": "Separates startup published-cache seeding from Delivery API output caching, with bounded seed selection, correct output-cache ownership, and privacy/variation/eviction cautions.",
+      "files": [
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Explains that first-request-after-restart published-content delay and reusable API responses are different cache layers, not the same feature.",
+        "Routes startup warming of important published documents/media to `umbraco-cache-seeding` and recommends a bounded selection rather than warming the whole tree.",
+        "Routes reuse of complete Delivery API responses to `umbraco-output-caching`, specifically the Delivery API output-cache reference rather than Razor website output caching.",
+        "Notes that seeding does not render pages or guarantee API/Razor output reuse, and output caching does not warm the published content cache at startup.",
+        "Includes output-cache cautions about preview/non-public access, variation dimensions, and eviction/new-listing behavior at a planning level.",
+        "Does not recommend an HTTP crawler as the default first answer or promise that caching makes every request fast without diagnosing uncached work."
+      ]
+    }
+  ]
+}

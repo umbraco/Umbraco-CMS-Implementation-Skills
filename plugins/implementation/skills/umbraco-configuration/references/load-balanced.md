@@ -81,6 +81,11 @@ onto individual machines.
 6. Test with a load-balanced staging environment: publish on the backoffice server, confirm every
    front end updates, and read every server's log for warnings.
 
+`AddDistributedSqlServerCache` here is ASP.NET Core shared storage used by infrastructure such as
+Data Protection; it is not the mechanism that invalidates a custom in-memory application cache on
+every Umbraco node. If a custom cached value stays stale on one front end after roles and messaging
+are configured correctly, use `umbraco-distributed-cache` for that invalidation path.
+
 ## Done
 
 State the topology chosen, the environment variables each deployment target needs, and that shared
