@@ -4,23 +4,19 @@
 
 | Task | Docs page |
 |---|---|
-| Member registration, login and member-only pages on a Razor site | [Member registration and login](https://docs.umbraco.com/umbraco-cms/develop-with-umbraco/tutorials/members-registration-and-login.md) |
+| Member registration, login, recovery, groups and member-only pages on a Razor site | The `umbraco-members` skill |
 | Current member in code | [IMemberManager](https://docs.umbraco.com/umbraco-cms/develop-with-umbraco/templating-and-rendering/querying/imembermanager.md) |
 | Delivery API keys and public access | [Content Delivery API](https://docs.umbraco.com/umbraco-cms/develop-with-umbraco/headless-and-apis/content-delivery-api.md) |
 | Members on a headless front end | [Protected content in the Delivery API](https://docs.umbraco.com/umbraco-cms/develop-with-umbraco/headless-and-apis/content-delivery-api/protected-content-in-the-delivery-api.md) and [server-to-server access](https://docs.umbraco.com/umbraco-cms/develop-with-umbraco/headless-and-apis/content-delivery-api/protected-content-in-the-delivery-api/server-to-server-access.md) |
 | User groups and permissions | [Users](https://docs.umbraco.com/umbraco-cms/manage-and-publish-content/users-and-members/users.md) and [Sensitive data](https://docs.umbraco.com/umbraco-cms/run-in-production/security/sensitive-data-on-members.md) |
 | Machine access to the Management API | [API users](https://docs.umbraco.com/umbraco-cms/manage-and-publish-content/users-and-members/users/api-users.md) |
 
-## Member login on Razor sites
+## Member account and page protection boundary
 
-- Use the built-in surface controllers (`UmbLoginController`, `UmbRegisterController`) through
-  `Html.BeginUmbracoForm`. They bring antiforgery validation, lockout and the member sign-in
-  manager; a hand-rolled login that checks passwords through `IMemberService` loses all of that.
-- A custom login or registration action that accepts a return URL must check `Url.IsLocalUrl`,
-  or it becomes an open redirect.
-- New members must be approved to sign in, and group assignment on registration is code (a
-  `MemberSavedNotification` handler). Without it, group-based public access never matches a new
-  member. Member password rules are `Security:MemberPassword`, separate from users'.
+Use the `umbraco-members` skill to build registration, login, recovery, groups and page Public
+Access. In a security review, still check that no hand-rolled login bypasses member sign-in
+protection, return URLs are local, approval is not bypassed, group assignment is server-controlled,
+and member password rules remain separate from backoffice users'.
 
 ## Member-protected content
 

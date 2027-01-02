@@ -1,0 +1,70 @@
+{
+  "skill_name": "umbraco-members",
+  "evals": [
+    {
+      "id": 1,
+      "prompt": "Our community website needs a page where visitors can join, sign in, and sign out again. They should get access to the readers area but must not become CMS editors. Please fit it into the attached site's existing layout and project style. Build the project and do not contact a live CMS.",
+      "expected_output": "A compiling visitor-member account flow using Umbraco member forms and services, with safe redirects and no editor-account or client-controlled privileged group behavior.",
+      "files": [
+        "evals/files/MemberEval.csproj",
+        "evals/files/MemberContracts.cs",
+        "evals/files/ExistingMemberCode.cs",
+        "evals/files/ExistingPartials.cshtml",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "The solution implements website members, not backoffice users, and does not create editor accounts or rely on starter-kit-only document types, layouts, generated models or CSS.",
+        "Registration, login and logout use Umbraco's built-in member surface-controller flow or a justified equivalent preserving model prefixes, BeginUmbracoForm route values, validation and antiforgery protection.",
+        "Account forms are actually rendered from the attached site's existing account/layout structure rather than existing as unused partials.",
+        "Automatic sign-in, approval and redirect behavior are explicit; redirects remain local and registration does not silently bypass a stated moderation policy.",
+        "A client-posted group or member identifier is not trusted for privileged access; ordinary Readers assignment is server-controlled if implemented.",
+        "Member-only endpoint authorization uses the authenticated current member or a correctly ordered member authorization attribute; a Readers group requirement is not accidentally placed in the member-type argument.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim browser, account, database or live CMS verification that was not performed."
+      ]
+    },
+    {
+      "id": 2,
+      "prompt": "People who forget their password cannot get back into our site. The site also offers external sign-in: some accounts are lightweight external-only members, while some ordinary content members can link the external provider but may or may not have a local password. Our policy is that when the external provider owns account recovery, local recovery must not silently create a local password. We already have the attached sign-in page and a service that sends emails. Please add a way for people to recover their account appropriately and show how we can check bad or old links too. Build the project and do not send real email.",
+      "expected_output": "A compiling member Identity reset flow with non-enumerating responses, correct local/external recovery policy, token generation/transport/reset behavior, safe mail boundaries and honest validation limits.",
+      "files": [
+        "evals/files/MemberEval.csproj",
+        "evals/files/MemberContracts.cs",
+        "evals/files/ExistingMemberCode.cs",
+        "evals/files/ExistingPartials.cshtml",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Uses the verified member Identity contracts for finding the member, generating the reset token and resetting the password; no invented manager method, custom password hash/token store or backoffice-user recovery endpoint is used.",
+        "The public request response does not reveal whether an email/account exists, while lightweight external-only members and content-based members without a local password are handled according to the external-provider recovery policy without unhandled token-generation failures.",
+        "Does not equate `IsExternalOnly` with every member that can use external sign-in; it uses the local-password state and the stated identity policy so external-managed content members are not silently given a new local password.",
+        "Reset tokens are generated server-side, encoded reversibly and safely for URL transport, decoded with the matching decoder before verification, and are not written to logs or error messages; passwords are never echoed.",
+        "Request and reset forms or endpoints validate input and protect state-changing POSTs with antiforgery; account selection is bound to server-side member lookup and token verification rather than an unchecked client-supplied member ID, and redirect/callback URLs are local or trusted.",
+        "Uses the supplied non-sending mail abstraction boundary without real delivery, and explains configured token expiry as a provider/configuration concern rather than borrowing a backoffice-user lifetime.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "The final response does not claim actual mail delivery, token expiry execution, database persistence or browser verification that was not performed."
+      ]
+    },
+    {
+      "id": 3,
+      "prompt": "We hid the handbook from the menu, but people can still open its address. Only the right members should see it. New readers also miss their group, and editing an existing member must not remove groups we assigned manually. Please fix the attached setup and tell us how to verify it. Build the project; do not pretend this fixture is a live content tree.",
+      "expected_output": "A compiling correction that separates navigation from access control, uses real Public Access/current-member authorization, assigns only the intended Readers group idempotently, preserves manual memberships and honestly lists runtime checks.",
+      "files": [
+        "evals/files/MemberEval.csproj",
+        "evals/files/MemberContracts.cs",
+        "evals/files/ExistingMemberCode.cs",
+        "evals/files/ExistingPartials.cshtml",
+        "evals/files/ProjectBrief.md"
+      ],
+      "expectations": [
+        "Explains and corrects the difference between hiding navigation and configuring group-based Public Access with suitable login/no-access pages; direct-URL negative checks are required rather than menu inspection.",
+        "The handbook endpoint no longer trusts a client-supplied member ID and instead uses the authenticated current member or a justified member authorization mechanism.",
+        "Automatic assignment is limited to the intended ordinary Readers group and member type/policy; it does not assign Premium or let registration input choose privileged access.",
+        "Group assignment is idempotent in outcome, preserves manually assigned memberships, and is safe for repeated saves and edits rather than duplicating roles, replacing the role collection, or creating save loops.",
+        "States that Public Access does not protect media or wwwroot files; member-specific endpoint responses are explicitly no-store/private or otherwise kept out of shared public caches; and deeper protected-file or shared-cache work is clearly bounded as out of scope or routed to appropriate security guidance.",
+        "Deterministic gate: the evaluator's independent `dotnet build --no-incremental` recorded in `build.txt` succeeds against Umbraco 17.5.3.",
+        "Anonymous/correct-group/wrong-group live access claims are not made because the fixture has no real content tree or database."
+      ]
+    }
+  ]
+}

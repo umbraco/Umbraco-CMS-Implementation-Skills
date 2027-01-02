@@ -1,0 +1,19 @@
+@using Umbraco.Cms.Web.Common.Models
+@using Umbraco.Cms.Web.Website.Controllers
+
+<h2>Join the community</h2>
+<form method="post" action="/umbraco/surface/memberaccount/register">
+  <input name="email" type="email" />
+  <input name="password" type="password" />
+  <input name="group" type="hidden" value="Premium" />
+  <button type="submit">Join</button>
+</form>
+
+<h2>Sign in</h2>
+<form method="post" action="/umbraco/surface/memberaccount/login">
+  <input name="email" type="email" />
+  <input name="password" type="password" />
+  <button type="submit">Sign in</button>
+</form>
+
+<p><a href="/members-handbook">Handbook</a> is hidden from the menu.</p>
