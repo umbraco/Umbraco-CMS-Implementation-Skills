@@ -6,8 +6,7 @@ about members; for backoffice editors, use [users.md](users.md).
 ## Prerequisites
 
 Member login and a members-only page must already work: a login page, and at least one page behind
-public access that uses it as its login page. If they don't, build them first from
-[Member registration and login](https://docs.umbraco.com/umbraco-cms/develop-with-umbraco/tutorials/members-registration-and-login.md).
+public access that uses it as its login page. If they don't, build them first with the `umbraco-members` skill.
 
 ## Building blocks (fetch the docs first)
 
